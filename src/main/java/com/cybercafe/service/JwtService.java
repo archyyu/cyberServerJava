@@ -13,7 +13,7 @@ import io.jsonwebtoken.security.Keys;
 @Service
 public class JwtService {
     
-    @Value("auth.secret")
+    @Value("${auth.secret}")
     private String secret;
 
     private SecretKey getSigningKey() {

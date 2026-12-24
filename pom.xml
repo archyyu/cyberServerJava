@@ -17,12 +17,21 @@
 
     <properties>
         <java.version>17</java.version>
+        <!-- pinned: the version managed by Spring Boot 3.1.2 (1.18.28) cannot run on newer JDKs -->
+        <lombok.version>1.18.48</lombok.version>
+        <!-- pinned: versions managed by Spring Boot 3.1.2 predate JDK 26 -->
+        <mockito.version>5.23.0</mockito.version>
+        <byte-buddy.version>1.17.8</byte-buddy.version>
     </properties>
 
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -71,6 +80,24 @@
 
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <!-- pinned: 3.11.0 (managed by Spring Boot 3.1.2) silently skips annotation
+                     processing on newer JDKs, breaking Lombok -->
+                <version>3.14.0</version>
+                <configuration>
+                    <!-- JDK 23+ no longer auto-discovers annotation processors from the
+                         classpath; they must be declared explicitly -->
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

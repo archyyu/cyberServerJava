@@ -2,6 +2,8 @@ package com.cybercafe.service;
 
 import java.util.AbstractMap.SimpleEntry;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Example;
 import org.springframework.scheduling.annotation.Async;
@@ -57,13 +59,19 @@ public class SurfSchedulerService {
     public void netbarTick(Netbar netbar) {
 
         List<Online> onlineList = this.getOnlineList(netbar.getGid());
-        List<Member> memberList = this.getMemberList(onlineList.stream().map( item -> {return item.getMemberId();}).toList());
+        Map<Long, Member> memberMap = this.getMemberList(
+            onlineList.stream().map(Online::getMemberId).toList()
+        ).stream().collect(Collectors.toMap(Member::getMemberId, item -> item, (a, b) -> a));
 
         long timestamp = System.currentTimeMillis();
-        
-        for(int i=0; i< onlineList.size(); i++) {
-            SimpleEntry<Online, Member> entry = new SimpleEntry<>(onlineList.get(i), memberList.get(i));
-            this.surfLogicService.cost(netbar, entry, timestamp);
+
+        for (Online online : onlineList) {
+            Member member = memberMap.get(online.getMemberId());
+            if (member == null) {
+                // member record missing; skip instead of mispairing or crashing
+                continue;
+            }
+            this.surfLogicService.cost(netbar, new SimpleEntry<>(online, member), timestamp);
         }
 
     }

@@ -28,8 +28,14 @@ public class UserService {
         String md5Str = DigestUtils.md5Hex(password + userOptional.get().getSalt());
         if (md5Str.equals(userOptional.get().getPassword())) {
             User user = userOptional.get();
-            user.setToken(this.jwtService.generateToken(user.getAccount()));
-            return user;
+            String token = this.jwtService.generateToken(user.getAccount());
+            // return a sanitized copy: never leak password hash or salt, never mutate the managed entity
+            return User.builder()
+                    .userid(user.getUserid())
+                    .gid(user.getGid())
+                    .account(user.getAccount())
+                    .token(token)
+                    .build();
         }
 
         return null;
