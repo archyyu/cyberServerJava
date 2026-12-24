@@ -1,0 +1,130 @@
+/* Material Theme Overrides */
+@use '@angular/material' as mat;
+
+/* Global Styles */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: 'Roboto', 'Helvetica Neue', sans-serif;
+  background-color: #f5f5f5;
+}
+
+$primary: mat.define-palette(mat.$indigo-palette);
+$accent: mat.define-palette(mat.$pink-palette);
+$warn: mat.define-palette(mat.$red-palette);
+
+$theme: mat.define-light-theme((
+  color: (
+    primary: $primary,
+    accent: $accent,
+    warn: $warn,
+  ),
+  density: 0,
+));
+
+@include mat.core();
+@include mat.all-component-themes($theme);
+
+/* App Specific Styles */
+.mat-card {
+  margin: 16px;
+  padding: 16px;
+}
+
+.mat-form-field {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.mat-button {
+  margin-right: 8px;
+}
+
+/* Table Styles */
+.mat-table {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.mat-header-row {
+  background-color: #f5f5f5;
+  font-weight: bold;
+}
+
+.mat-row {
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+  }
+}
+
+/* Status Colors */
+.status-online {
+  color: #4caf50;
+  font-weight: bold;
+}
+
+.status-offline {
+  color: #f44336;
+  font-weight: bold;
+}
+
+.status-warning {
+  color: #ff9800;
+  font-weight: bold;
+}
+
+/* Loading Spinner */
+.loading-spinner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100px;
+}
+
+/* Error State */
+.error-state {
+  color: #f44336;
+  padding: 16px;
+  background-color: rgba(244, 67, 54, 0.1);
+  border-radius: 4px;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 48px;
+  color: #666;
+}
+
+/* Toolbar */
+.mat-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+/* Sidenav */
+.mat-sidenav-container {
+  height: 100%;
+}
+
+.mat-sidenav {
+  width: 240px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .mat-sidenav {
+    width: 100%;
+  }
+  
+  .mat-card {
+    margin: 8px;
+    padding: 8px;
+  }
+}

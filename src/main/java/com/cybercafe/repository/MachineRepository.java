@@ -12,6 +12,8 @@ public interface MachineRepository extends JpaRepository<Machine, Long> {
     
     // loadAllPc
     List<Machine> findByStateAndGid(Integer state, Long gid);
+
+    long countByGidAndAreaId(Long gid, Integer areaId);
     
     // updatePc
     @Modifying

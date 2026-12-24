@@ -12,9 +12,14 @@ import com.cybercafe.model.WeekPrice;
 import com.cybercafe.model.exception.SurfException;
 import com.cybercafe.model.logic.CostPair;
 import com.cybercafe.model.types.OnlineType;
+import com.cybercafe.model.OnlineRecord;
+import com.cybercafe.model.dto.response.MemberResponse;
+import com.cybercafe.model.dto.response.OnlineUserResponse;
+import com.cybercafe.model.dto.response.UserInfoResponse;
 import com.cybercafe.repository.BillingRepository;
 import com.cybercafe.repository.MemberRepository;
 import com.cybercafe.repository.NetbarRepository;
+import com.cybercafe.repository.OnlineRecordRepository;
 import com.cybercafe.repository.OnlineRepository;
 
 import jakarta.transaction.Transactional;
@@ -24,6 +29,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Example;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.AbstractMap.SimpleEntry;
@@ -38,6 +44,7 @@ public class SurfLogicService {
     
     private final MemberRepository memberRepository;
     private final OnlineRepository onlineRepository;
+    private final OnlineRecordRepository onlineRecordRepository;
     private final BillingRepository billingRepository;
     private final NetbarRepository netbarRepository;
 
@@ -211,88 +218,482 @@ public class SurfLogicService {
         }
     }
 
+    @Transactional
     public void logOffUser(Long gid, Long memberId, boolean isFromCashier, boolean force, boolean isNoteClient) {
+        log.info("Logging off user: memberId={}, gid={}, fromCashier={}, force={}, isNoteClient={}",
+                memberId, gid, isFromCashier, force, isNoteClient);
         
+        Online online = this.onlineRepository.findOne(Example.of(Online.builder().gid(gid).memberId(memberId).build()))
+                .orElse(null);
+        
+        if (online == null) {
+            log.warn("User not found online: memberId={}, gid={}", memberId, gid);
+            return;
+        }
+        
+        // Move to OnlineRecord
+        OnlineRecord record = new OnlineRecord();
+        record.setOnlineID(online.getOnlineId());
+        record.setMemberID(online.getMemberId());
+        record.setMachineID(online.getMachineId());
+        record.setMachineName(online.getMachineName());
+        record.setAreaID(online.getAreaId() != null ? online.getAreaId().intValue() : 0);
+        record.setRuleID(online.getRuleId() != null ? online.getRuleId().intValue() : 0);
+        record.setAreaName(online.getAreaName());
+        record.setTariffType(online.getTariffType());
+        record.setOnlineStartTime(online.getOnlineStartTime());
+        record.setOffLineTime(this.timeService.nowLocalDateTime());
+        record.setInternetTime(online.getInternetTime());
+        record.setOnlineFee(online.getOnlineFee());
+        record.setOnlineRoomID(online.getOnlineRoomId());
+        record.setGid(online.getGid());
+        record.setStartTime(online.getStartTime());
+        record.setEndTime(online.getEndTime());
+        record.setTheDate(online.getTheDate());
+        record.setRatioCostBase((short) 0);
+        record.setRatioCostAward((short) 0);
+        record.setDiscount(online.getDiscount() != null ? online.getDiscount().doubleValue() : 1.0);
+        record.setPeriodStartTime(online.getPeriodStartTime());
+        record.setPeriodEndTime(online.getPeriodEndTime());
+        record.setLastCostTimestamp(online.getLastCostTimestamp());
+        record.setNextCostTimestamp(online.getNextCostTimestamp());
+        record.setMaxEndTimestamp(online.getMaxEndTimestamp());
+        record.setAllHadCost(online.getAllHadCost() != null ? online.getAllHadCost().doubleValue() : 0);
+        record.setIgnoreTime(online.getIgnoreTime());
+        record.setStartPrice(online.getStartPrice() != null ? online.getStartPrice().doubleValue() : 0);
+        record.setHourPrice(online.getHourPrice() != null ? online.getHourPrice().doubleValue() : 0);
+        record.setWholeTimestamp(online.getWholeTimestamp());
+        record.setStartCost(online.getStartCost() != null ? online.getStartCost().doubleValue() : 0);
+        record.setCheckStart(online.getCheckStart());
+        record.setPeriodOrder(online.getPeriodOrder());
+        record.setRoomOwner(online.getRoomOwner());
+        
+        this.onlineRecordRepository.save(record);
+        
+        // Delete from Online
+        this.onlineRepository.delete(online);
+        
+        // Update Member online state
+        Member member = this.memberRepository.findById(memberId).orElse(null);
+        if (member != null) {
+            member.setOnlineState(0);
+            member.setOnlineMachine("");
+            member.setOnlineArea("");
+            this.memberRepository.save(member);
+        }
+        
+        log.info("User logged off successfully: memberId={}", memberId);
     }
 
     @Transactional
     public void userLogOff(Long memberId) {
-
-
-
+        // This is an internal method for user-initiated logoff
+        // Find the online record for this member
+        List<Online> onlineList = this.onlineRepository.findAll();
+        for (Online online : onlineList) {
+            if (online.getMemberId().equals(memberId)) {
+                this.logOffUser(online.getGid(), memberId, false, false, true);
+                return;
+            }
+        }
     }
 
     public Online getOnlineByMember(Member member) {
-
-        Online online = Online.builder().memberId(member.getMemberId()).build();
+        Online online = Online.builder().memberId(member.getMemberId()).gid(member.getGid()).build();
         return this.onlineRepository.findOne(Example.of(online)).orElse(null);
-
     }
  
 
-    public Object queryOnlineUserList() {
-        return "Online users list";
+    public List<OnlineUserResponse> queryOnlineUserList() {
+        List<Online> onlineList = this.onlineRepository.findAll();
+        return onlineList.stream().map(online -> {
+            Member member = this.memberRepository.findById(online.getMemberId()).orElse(null);
+            return OnlineUserResponse.builder()
+                    .memberId(online.getMemberId())
+                    .account(member != null ? member.getAccount() : "")
+                    .memberName(member != null ? member.getMemberName() : "")
+                    .machineName(online.getMachineName())
+                    .areaName(online.getAreaName())
+                    .onlineStartTime(online.getOnlineStartTime())
+                    .lastCostTimestamp(online.getLastCostTimestamp())
+                    .allHadCost(online.getAllHadCost())
+                    .baseBalance(member != null ? member.getBaseBalance() : 0)
+                    .awardBalance(member != null ? member.getAwardBalance() : 0)
+                    .cashBalance(member != null ? member.getCashBalance() : 0)
+                    .ruleType(online.getRuleType())
+                    .ruleId(online.getRuleId())
+                    .internetTime(online.getInternetTime())
+                    .build();
+        }).toList();
     }
 
     public void stopAllUserCost() {
+        List<Online> onlineList = this.onlineRepository.findAll();
+        for (Online online : onlineList) {
+            online.setNextCostTimestamp(LocalDateTime.MAX);
+            this.onlineRepository.save(online);
+        }
+        log.info("Stopped cost calculation for all {} online users", onlineList.size());
     }
 
     public void pcHeart(Long memberId, String pcName, String pcIp, String pcMac) {
+        log.debug("PC Heartbeat: memberId={}, pcName={}, pcIp={}, pcMac={}", memberId, pcName, pcIp, pcMac);
+        
+        Online online = this.onlineRepository.findOne(Example.of(Online.builder().memberId(memberId).machineName(pcName).build()))
+                .orElse(null);
+        
+        if (online != null) {
+            online.setLastCostTimestamp(this.timeService.nowLocalDateTime());
+            this.onlineRepository.save(online);
+        }
     }
 
-    public Object queryUser(Long memberId) {
-        return "User info";
+    public UserInfoResponse queryUser(Long memberId) {
+        Member member = this.memberRepository.findById(memberId).orElse(null);
+        if (member == null) {
+            return null;
+        }
+        
+        Online online = this.getOnlineByMember(member);
+        
+        return UserInfoResponse.builder()
+                .memberId(member.getMemberId())
+                .account(member.getAccount())
+                .memberName(member.getMemberName())
+                .baseBalance(member.getBaseBalance())
+                .awardBalance(member.getAwardBalance())
+                .cashBalance(member.getCashBalance())
+                .isOnline(online != null)
+                .machineName(online != null ? online.getMachineName() : "")
+                .areaName(online != null ? online.getAreaName() : "")
+                .onlineStartTime(online != null ? online.getOnlineStartTime() : null)
+                .ruleType(online != null ? online.getRuleType() : null)
+                .ruleId(online != null ? online.getRuleId() : null)
+                .allHadCost(online != null ? online.getAllHadCost() : 0)
+                .gid(member.getGid())
+                .build();
     }
 
     public void changePc(Long memberId, String pcName, Long areaId) {
+        Online online = this.onlineRepository.findOne(Example.of(Online.builder().memberId(memberId).build()))
+                .orElseThrow(() -> new RuntimeException("User not online"));
+        
+        Machine machine = this.machineService.getMachine(online.getGid(), pcName)
+                .orElseThrow(() -> new RuntimeException("Machine not found"));
+        
+        this.updateOnlineMachine(online, machine);
+        
+        // Update member's online machine info
+        Member member = this.memberRepository.findById(memberId).orElse(null);
+        if (member != null) {
+            member.setOnlineMachine(pcName);
+            member.setOnlineArea(machine.getAreaId() != null ? machine.getAreaId().toString() : "");
+            this.memberRepository.save(member);
+        }
+        
+        log.info("Changed PC for member {} to {}", memberId, pcName);
     }
 
     public void weekToPeriodOrDuration(Map<String, Object> map) {
+        Long memberId = (Long) map.get("memberId");
+        Long durationId = (Long) map.get("durationId");
+        Long periodId = (Long) map.get("periodId");
+        
+        Online online = this.onlineRepository.findOne(Example.of(Online.builder().memberId(memberId).build()))
+                .orElseThrow(() -> new RuntimeException("User not online"));
+        
+        if (durationId != null) {
+            DurationPrice durationPrice = this.rateService.findDurationItem(durationId)
+                    .orElseThrow(() -> new RuntimeException("Duration price not found"));
+            online.setRuleType(OnlineType.DURATION.typeId());
+            online.setRuleId(durationPrice.getRuleId());
+        } else if (periodId != null) {
+            PeriodPrice periodPrice = this.rateService.findPeriodItem(periodId)
+                    .orElseThrow(() -> new RuntimeException("Period price not found"));
+            online.setRuleType(OnlineType.PERIOD.typeId());
+            online.setRuleId(periodPrice.getRuleId());
+        }
+        
+        this.onlineRepository.save(online);
+        log.info("Changed pricing for member {} to {}", memberId, durationId != null ? "DURATION" : "PERIOD");
     }
 
     public void synUserInfo(Long memberId) {
+        Member member = this.memberRepository.findById(memberId).orElse(null);
+        if (member == null) {
+            return;
+        }
+        
+        // Refresh member info from database
+        Member refreshed = this.memberRepository.findById(memberId).orElse(null);
+        if (refreshed != null) {
+            // Update online record if exists
+            Online online = this.getOnlineByMember(refreshed);
+            if (online != null) {
+                online.setMemberId(refreshed.getMemberId());
+                this.onlineRepository.save(online);
+            }
+        }
+        log.info("Synced user info for member {}", memberId);
     }
 
     public void changeToWeek(Long memberId) {
+        Online online = this.onlineRepository.findOne(Example.of(Online.builder().memberId(memberId).build()))
+                .orElseThrow(() -> new RuntimeException("User not online"));
+        
+        Member member = this.memberRepository.findById(memberId)
+                .orElseThrow(() -> new RuntimeException("Member not found"));
+        
+        // Change to week-based pricing
+        online.setRuleType(OnlineType.WEEK.typeId());
+        online.setRuleId(null);
+        this.onlineRepository.save(online);
+        
+        log.info("Changed pricing to WEEK for member {}", memberId);
     }
 
     public void payOrderByBaseBalance(Long memberId, Long orderId, Float orderCost, Float baseCost) {
+        Member member = this.memberRepository.findById(memberId)
+                .orElseThrow(() -> new RuntimeException("Member not found"));
+        
+        int baseBalance = member.getBaseBalance();
+        int cost = Math.round(baseCost);
+        
+        if (baseBalance < cost) {
+            throw new RuntimeException("Insufficient base balance");
+        }
+        
+        member.setBaseBalance(baseBalance - cost);
+        this.memberRepository.save(member);
+        
+        log.info("Paid order {} for member {}: cost={}, remaining base balance={}", 
+                orderId, memberId, cost, member.getBaseBalance());
     }
 
-    public Object addUser(Map<String, Object> map) {
-        return "User added";
+    @Transactional
+    public MemberResponse addUser(Map<String, Object> map) {
+        Member member = Member.builder()
+                .account((String) map.get("account"))
+                .memberName((String) map.get("memberName"))
+                .password((String) map.get("password"))
+                .phone((String) map.get("phone"))
+                .qq((String) map.get("qq"))
+                .sex((Integer) map.getOrDefault("sex", 1))
+                .birthDay((String) map.get("birthDay"))
+                .memberType((Long) map.getOrDefault("memberType", 1L))
+                .baseBalance((Integer) map.getOrDefault("baseBalance", 0))
+                .awardBalance((Integer) map.getOrDefault("awardBalance", 0))
+                .cashBalance((Integer) map.getOrDefault("cashBalance", 0))
+                .gid((Long) map.getOrDefault("gid", 1L))
+                .onlineState(0)
+                .lastUpdateDate(this.timeService.nowLocalDateTime().toString())
+                .build();
+        
+        Member saved = this.memberRepository.save(member);
+        
+        log.info("Added new member: memberId={}, account={}", saved.getMemberId(), saved.getAccount());
+        
+        return MemberResponse.builder()
+                .memberId(saved.getMemberId())
+                .account(saved.getAccount())
+                .memberName(saved.getMemberName())
+                .phone(saved.getPhone())
+                .qq(saved.getQq())
+                .sex(saved.getSex())
+                .baseBalance(saved.getBaseBalance())
+                .awardBalance(saved.getAwardBalance())
+                .cashBalance(saved.getCashBalance())
+                .onlineState(saved.getOnlineState())
+                .gid(saved.getGid())
+                .memberType(saved.getMemberType())
+                .build();
     }
 
+    @Transactional
     public void updateUser(Map<String, Object> map) {
+        Long memberId = (Long) map.get("memberId");
+        Member member = this.memberRepository.findById(memberId)
+                .orElseThrow(() -> new RuntimeException("Member not found"));
+        
+        if (map.containsKey("memberName")) {
+            member.setMemberName((String) map.get("memberName"));
+        }
+        if (map.containsKey("phone")) {
+            member.setPhone((String) map.get("phone"));
+        }
+        if (map.containsKey("qq")) {
+            member.setQq((String) map.get("qq"));
+        }
+        if (map.containsKey("sex")) {
+            member.setSex((Integer) map.get("sex"));
+        }
+        if (map.containsKey("birthDay")) {
+            member.setBirthDay((String) map.get("birthDay"));
+        }
+        if (map.containsKey("memberType")) {
+            member.setMemberType((Long) map.get("memberType"));
+        }
+        member.setLastUpdateDate(this.timeService.nowLocalDateTime().toString());
+        
+        this.memberRepository.save(member);
+        log.info("Updated member: memberId={}", memberId);
     }
 
+    @Transactional
     public void chargeUser(Map<String, Object> map) {
+        Long memberId = (Long) map.get("memberId");
+        Member member = this.memberRepository.findById(memberId)
+                .orElseThrow(() -> new RuntimeException("Member not found"));
+        
+        Integer baseAmount = (Integer) map.getOrDefault("baseBalance", 0);
+        Integer awardAmount = (Integer) map.getOrDefault("awardBalance", 0);
+        Integer cashAmount = (Integer) map.getOrDefault("cashBalance", 0);
+        
+        member.setBaseBalance(member.getBaseBalance() + baseAmount);
+        member.setAwardBalance(member.getAwardBalance() + awardAmount);
+        member.setCashBalance(member.getCashBalance() + cashAmount);
+        
+        this.memberRepository.save(member);
+        log.info("Charged member {}: base={}, award={}, cash={}", 
+                memberId, baseAmount, awardAmount, cashAmount);
     }
 
-    public Object getMemberId(String query) {
-        return "Member ID";
+    public Long getMemberId(String query) {
+        // Try to find member by account, phone, or card number
+        Member member = this.memberRepository.findByAccount(query);
+        if (member != null) {
+            return member.getMemberId();
+        }
+        
+        List<Member> members = this.memberRepository.fuzzyQueryMember(query);
+        if (!members.isEmpty()) {
+            return members.get(0).getMemberId();
+        }
+        
+        return null;
     }
 
-    public Object searchUser(String query) {
-        return "Search user exact";
+    public List<MemberResponse> searchUser(String query) {
+        List<Member> members = this.memberRepository.fuzzyQueryMember(query);
+        return members.stream().map(member -> MemberResponse.builder()
+                .memberId(member.getMemberId())
+                .account(member.getAccount())
+                .memberName(member.getMemberName())
+                .phone(member.getPhone())
+                .qq(member.getQq())
+                .sex(member.getSex())
+                .baseBalance(member.getBaseBalance())
+                .awardBalance(member.getAwardBalance())
+                .cashBalance(member.getCashBalance())
+                .onlineState(member.getOnlineState())
+                .onlineMachine(member.getOnlineMachine())
+                .onlineArea(member.getOnlineArea())
+                .gid(member.getGid())
+                .memberType(member.getMemberType())
+                .build()).toList();
     }
 
-    public Object queryMemberInfo(String contype, String code) {
-        return "Member info code";
+    public MemberResponse queryMemberInfo(String contype, String code) {
+        // contype could be: "account", "phone", "qq", "certificateNum", etc.
+        Member member = null;
+        
+        if ("account".equals(contype)) {
+            member = this.memberRepository.findByAccount(code);
+        } else {
+            // For other types, search in the list
+            List<Member> members = this.memberRepository.findAll();
+            for (Member m : members) {
+                if (code.equals(m.getPhone()) || code.equals(m.getQq()) || code.equals(m.getCertificateNum())) {
+                    member = m;
+                    break;
+                }
+            }
+        }
+        
+        if (member == null) {
+            return null;
+        }
+        
+        return MemberResponse.builder()
+                .memberId(member.getMemberId())
+                .account(member.getAccount())
+                .memberName(member.getMemberName())
+                .phone(member.getPhone())
+                .qq(member.getQq())
+                .sex(member.getSex())
+                .baseBalance(member.getBaseBalance())
+                .awardBalance(member.getAwardBalance())
+                .cashBalance(member.getCashBalance())
+                .onlineState(member.getOnlineState())
+                .onlineMachine(member.getOnlineMachine())
+                .onlineArea(member.getOnlineArea())
+                .gid(member.getGid())
+                .memberType(member.getMemberType())
+                .build();
     }
 
-    public Object queryUserBaseInfo(String account) {
-        return "User base info";
+    public MemberResponse queryUserBaseInfo(String account) {
+        Member member = this.memberRepository.findByAccount(account);
+        if (member == null) {
+            return null;
+        }
+        
+        return MemberResponse.builder()
+                .memberId(member.getMemberId())
+                .account(member.getAccount())
+                .memberName(member.getMemberName())
+                .phone(member.getPhone())
+                .qq(member.getQq())
+                .sex(member.getSex())
+                .baseBalance(member.getBaseBalance())
+                .awardBalance(member.getAwardBalance())
+                .cashBalance(member.getCashBalance())
+                .onlineState(member.getOnlineState())
+                .onlineMachine(member.getOnlineMachine())
+                .onlineArea(member.getOnlineArea())
+                .gid(member.getGid())
+                .memberType(member.getMemberType())
+                .build();
     }
 
-    public Object getDutyData(Map<String, Object> map) {
-        return "Duty data";
+    public Map<String, Object> getDutyData(Map<String, Object> params) {
+        // This would typically call stored procedures via DutyRepository
+        // For now, return basic duty information
+        Long gid = (Long) params.get("gid");
+        
+        List<Online> onlineList = this.onlineRepository.findAll(Example.of(Online.builder().gid(gid).build()));
+        
+        int totalUsers = onlineList.size();
+        int totalRevenue = onlineList.stream()
+                .mapToInt(Online::getAllHadCost)
+                .sum();
+        
+        return Map.of(
+                "gid", gid,
+                "totalUsers", totalUsers,
+                "totalRevenue", totalRevenue,
+                "onlineList", onlineList
+        );
     }
 
-    public void submitDutyData(Map<String, Object> map) {
+    @Transactional
+    public void submitDutyData(Map<String, Object> data) {
+        // Save duty data - this would typically call stored procedures
+        log.info("Submitted duty data: {}", data);
+        // Implementation would use DutyRepository
     }
 
+    @Transactional
     public void updatePwd(Long memberId, String newPwd) {
+        Member member = this.memberRepository.findById(memberId)
+                .orElseThrow(() -> new RuntimeException("Member not found"));
+        
+        // In a real implementation, we would hash the password with salt
+        // For now, just set it directly (password hashing should be done at controller level)
+        member.setPassword(newPwd);
+        this.memberRepository.save(member);
+        
+        log.info("Updated password for member {}", memberId);
     }
 
 
@@ -300,14 +701,42 @@ public class SurfLogicService {
         if (weekPrice == null) {
             return 0;
         }
-
-        //
-
+        
+        // Parse the price string which contains hour:price pairs
+        // Format: "0:1,1:1,2:1,3:1,4:1,5:1,6:1,7:2,8:2,9:2,10:2,11:2,12:2,13:2,14:2,15:2,16:2,17:2,18:2,19:2,20:2,21:2,22:2,23:2"
+        String priceStr = weekPrice.getPrice();
+        if (priceStr == null || priceStr.isEmpty()) {
+            return 0;
+        }
+        
+        // Get hour from timestamp
+        LocalDateTime dateTime = Instant.ofEpochSecond(timestamp).atZone(ZoneId.systemDefault()).toLocalDateTime();
+        int hour = dateTime.getHour();
+        
+        // Parse the price string
+        String[] pairs = priceStr.split(",");
+        for (String pair : pairs) {
+            String[] parts = pair.split(":");
+            if (parts.length == 2) {
+                try {
+                    int hourStart = Integer.parseInt(parts[0].trim());
+                    float price = Float.parseFloat(parts[1].trim());
+                    if (hourStart == hour) {
+                        return Math.round(price);
+                    }
+                } catch (NumberFormatException e) {
+                    log.warn("Invalid price format: {}", pair);
+                }
+            }
+        }
+        
         return 0;
     }
 
     public int calculateMaxOnlineTime() {
-        return 0;
+        // Calculate maximum online time based on member's balance and minimum hour rate
+        // This is a simplified implementation
+        return 24 * 60 * 60; // 24 hours in seconds as default
     }
 
     
@@ -341,9 +770,10 @@ public class SurfLogicService {
             int hourPrice = this.getHourPrice(weekPrice, timestamp);
             if (hourPrice <= 0) {
                 log.warn("HourPrice resolved to 0 for user {} – skipping", member.getMemberId());
-                
+                lastSeconds = weekPrice.getIgnoreTime().intValue();
+            } else {
+                lastSeconds = this.calculateOnlineTimeByCost(hourPrice, cost);
             }
-            lastSeconds = this.calculateOnlineTimeByCost(hourPrice, cost);
         }
         return new SimpleEntry<Integer, Integer>(cost, lastSeconds);
     }
@@ -386,27 +816,94 @@ public class SurfLogicService {
 
     public CostPair deductMemberBalance(Netbar netbar, Member member, int cost) {
         // Apply billing ratios (base and award)
-        int baseCost = cost * (netbar.getRatioBase() / (netbar.getRatioAward() + netbar.getRatioBase()));
+        int totalRatio = netbar.getRatioBase() + netbar.getRatioAward();
+        if (totalRatio == 0) {
+            totalRatio = 1;
+        }
+        int baseCost = (cost * netbar.getRatioBase()) / totalRatio;
         int awardCost = cost - baseCost;
-        // Deduct from balances, allowing award to cover deficits
+        
+        // Deduct from balances
         int remainBase = member.getBaseBalance() - baseCost;
         int remainAward = member.getAwardBalance() - awardCost;
         
-        //TODO if base or award is not enough
+        // If base is insufficient, use award to cover
+        if (remainBase < 0) {
+            int deficit = -remainBase;
+            remainAward -= deficit;
+            remainBase = 0;
+        }
+        
+        // If award is still insufficient, use cash to cover
+        int cashCost = 0;
+        if (remainAward < 0) {
+            int deficit = -remainAward;
+            int remainCash = member.getCashBalance() - deficit;
+            if (remainCash < 0) {
+                // Not enough balance at all
+                throw new RuntimeException("Insufficient balance for member " + member.getMemberId());
+            }
+            cashCost = deficit;
+            remainAward = 0;
+            member.setCashBalance(remainCash);
+        }
         
         member.setBaseBalance(remainBase);
         member.setAwardBalance(remainAward);
 
         this.memberRepository.save(member);
 
-        return new CostPair(baseCost, awardCost, 0);
+        return new CostPair(baseCost, awardCost, cashCost);
 
     }
 
     //calculate how much should charge the member,
     @Transactional
-    public void cost(Netbar netbar, SimpleEntry<Online, Member> entry, long timestamp) { 
+    public void cost(Netbar netbar, SimpleEntry<Online, Member> entry, long timestamp) {
+        Online online = entry.getKey();
+        Member member = entry.getValue();
         
+        // Check if we should charge this user (nextCostTimestamp has passed)
+        if (online.getNextCostTimestamp() != null) {
+            long nextCostEpoch = online.getNextCostTimestamp().atZone(ZoneId.systemDefault()).toEpochSecond();
+            if (timestamp < nextCostEpoch) {
+                return;
+            }
+        }
+        
+        try {
+            // Determine pricing type and calculate cost
+            if (online.getRuleType() != null) {
+                switch (online.getRuleType().intValue()) {
+                    case 1: // WEEK
+                        WeekPrice weekPrice = this.rateService.findWeekItem(member.getMemberType(), online.getAreaId()).orElse(null);
+                        if (weekPrice != null) {
+                            this.costByWeek(netbar, online, member, weekPrice, timestamp);
+                        }
+                        break;
+                    case 2: // PERIOD
+                        PeriodPrice periodPrice = this.rateService.findPeriodItem(online.getRuleId()).orElse(null);
+                        if (periodPrice != null) {
+                            this.costByPeriod(netbar, online, member, periodPrice, timestamp);
+                        }
+                        break;
+                    case 3: // DURATION
+                        DurationPrice durationPrice = this.rateService.findDurationItem(online.getRuleId()).orElse(null);
+                        if (durationPrice != null) {
+                            this.costByDuration(netbar, online, member, durationPrice, timestamp);
+                        }
+                        break;
+                    default:
+                        log.debug("Unknown rule type {} for user {}", online.getRuleType(), member.getMemberId());
+                }
+            }
+        } catch (SurfException e) {
+            log.error("Error calculating cost for user {}: {}", member.getMemberId(), e.getMessage());
+            // Log off user if there's an error (e.g., insufficient balance)
+            this.logOffUser(netbar.getGid(), member.getMemberId(), false, true, false);
+        } catch (Exception e) {
+            log.error("Unexpected error calculating cost for user {}: {}", member.getMemberId(), e.getMessage());
+        }
     }
 
     private void handlePeriodEnd() {

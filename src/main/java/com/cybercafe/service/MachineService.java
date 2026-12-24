@@ -5,9 +5,12 @@ import org.springframework.stereotype.Service;
 
 import com.cybercafe.model.Area;
 import com.cybercafe.model.Machine;
+import com.cybercafe.model.exception.SurfException;
 import com.cybercafe.repository.AreaRepository;
 import com.cybercafe.repository.MachineRepository;
+import com.cybercafe.repository.OnlineRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -21,14 +24,78 @@ public class MachineService {
 
     private final AreaRepository areaRepository;
 
+    private final OnlineRepository onlineRepository;
+
     public List<Machine> loadMachines(long gid) {
         return this.machineRepository.findByStateAndGid(1, gid);
     }
 
     public List<Area> loadAreas(long gid) {
+        return this.areaRepository.findByGidOrderByAreaNameAsc(gid);
+    }
+
+    @Transactional
+    public Area createArea(long gid, String areaName, Integer roomType) throws SurfException {
+        String normalizedName = this.validateArea(areaName, roomType);
+        if (this.areaRepository.existsByGidAndAreaNameIgnoreCase(gid, normalizedName)) {
+            throw new SurfException("Area name already exists");
+        }
+
         Area area = new Area();
         area.setGid(gid);
-        return this.areaRepository.findAll(Example.of(area));
+        area.setAreaName(normalizedName);
+        area.setRoomType(roomType);
+        return this.areaRepository.save(area);
+    }
+
+    @Transactional
+    public Area updateArea(long gid, long areaId, String areaName, Integer roomType) throws SurfException {
+        String normalizedName = this.validateArea(areaName, roomType);
+        Area area = this.getOwnedArea(gid, areaId);
+        if (this.areaRepository.existsByGidAndAreaNameIgnoreCaseAndAreaIdNot(gid, normalizedName, areaId)) {
+            throw new SurfException("Area name already exists");
+        }
+
+        area.setAreaName(normalizedName);
+        area.setRoomType(roomType);
+        Area savedArea = this.areaRepository.save(area);
+        this.onlineRepository.updateAreaNameForActiveSessions(gid, areaId, normalizedName);
+        return savedArea;
+    }
+
+    @Transactional
+    public void deleteArea(long gid, long areaId) throws SurfException {
+        Area area = this.getOwnedArea(gid, areaId);
+        long machineCount = this.machineRepository.countByGidAndAreaId(gid, Math.toIntExact(areaId));
+        if (machineCount > 0) {
+            throw new SurfException("Area cannot be deleted while machines are assigned to it");
+        }
+
+        long activeSessionCount = this.onlineRepository.countByGidAndAreaIdAndOffLineTimeIsNull(gid, areaId);
+        if (activeSessionCount > 0) {
+            throw new SurfException("Area cannot be deleted while active sessions are using it");
+        }
+
+        this.areaRepository.delete(area);
+    }
+
+    private Area getOwnedArea(long gid, long areaId) throws SurfException {
+        return this.areaRepository.findByAreaIdAndGid(areaId, gid)
+                .orElseThrow(() -> new SurfException("Area not found"));
+    }
+
+    private String validateArea(String areaName, Integer roomType) throws SurfException {
+        if (areaName == null || areaName.isBlank()) {
+            throw new SurfException("Area name is required");
+        }
+        String normalizedName = areaName.trim();
+        if (normalizedName.length() > 100) {
+            throw new SurfException("Area name must not exceed 100 characters");
+        }
+        if (roomType == null || roomType < 0) {
+            throw new SurfException("Room type must be zero or greater");
+        }
+        return normalizedName;
     }
 
     public Optional<Machine> getMachine(long gid, String machine) {
@@ -41,10 +108,10 @@ public class MachineService {
     }
 
     public Area getArea(Machine machine) {
-        if (machine == null) {
+        if (machine == null || machine.getAreaId() == null) {
             return null;
         }
-        return this.areaRepository.findById(machine.getGid()).orElse(null);
+        return this.areaRepository.findByAreaIdAndGid(machine.getAreaId().longValue(), machine.getGid()).orElse(null);
     }
 
     public Area getArea(long gid, String machine) {

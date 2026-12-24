@@ -36,7 +36,30 @@ public class PeriodPrice {
     }
 
     public int secondsToGo(long now) {
-        return 11;
+        float nowTime = timestampToFormat(now);
+        float end = endTime;
+        
+        // Calculate time remaining in this period
+        float timeRemaining;
+        if (startTime < endTime) {
+            // Normal case: start < end (e.g., 9:00 to 12:00)
+            timeRemaining = end - nowTime;
+        } else {
+            // Overnight case: start > end (e.g., 22:00 to 2:00)
+            if (nowTime >= startTime) {
+                // After start, before midnight
+                timeRemaining = (24 - nowTime) + end;
+            } else {
+                // After midnight, before end
+                timeRemaining = end - nowTime;
+            }
+        }
+        
+        if (timeRemaining <= 0) {
+            return 0;
+        }
+        
+        return Math.round(timeRemaining * 3600); // Convert hours to seconds
     }
 
     private float timestampToFormat(long curTime) {

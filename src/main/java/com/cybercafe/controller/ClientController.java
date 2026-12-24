@@ -2,6 +2,7 @@ package com.cybercafe.controller;
 
 import com.cybercafe.model.Online;
 import com.cybercafe.model.dto.request.*;
+import com.cybercafe.model.dto.response.UserInfoResponse;
 import com.cybercafe.service.SurfLogicService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -29,7 +30,7 @@ public class ClientController {
     }
 
     @GetMapping("/users/{memberId}")
-    public ResponseEntity<Object> getUser(@PathVariable Long memberId) {
+    public ResponseEntity<UserInfoResponse> getUser(@PathVariable Long memberId) {
         return ResponseEntity.ok(surfLogicService.queryUser(memberId));
     }
 

@@ -1,0 +1,64 @@
+.dialog-content {
+  min-width: min(26rem, calc(100vw - 4rem));
+  padding-top: 0.5rem !important;
+}
+
+.dialog-description {
+  margin: 0 0 1.25rem;
+  color: var(--mat-app-on-surface-variant, #5f6368);
+  line-height: 1.5;
+}
+
+.full-width {
+  width: 100%;
+}
+
+mat-form-field {
+  margin-bottom: 0.75rem;
+}
+
+mat-dialog-actions {
+  padding: 1rem 1.5rem 1.25rem !important;
+  gap: 0.5rem;
+}
+
+mat-dialog-actions button[type='submit'] {
+  min-width: 9rem;
+  min-height: 2.75rem;
+}
+
+mat-spinner {
+  display: inline-block;
+  margin-right: 0.5rem;
+}
+
+.server-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--mat-app-error, #ba1a1a);
+  border-radius: 0.5rem;
+  color: var(--mat-app-error, #ba1a1a);
+  background: var(--mat-app-error-container, #ffdad6);
+  line-height: 1.4;
+}
+
+.server-error mat-icon {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 480px) {
+  .dialog-content {
+    min-width: 0;
+  }
+
+  mat-dialog-actions {
+    flex-wrap: wrap;
+  }
+
+  mat-dialog-actions button {
+    flex: 1 1 8rem;
+  }
+}

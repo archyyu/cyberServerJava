@@ -9,7 +9,7 @@ import jakarta.persistence.Table;
 
 @Data
 @Entity
-@Table(name = "netbar_online")
+@Table(name = "netbar_online_record")
 public class OnlineRecord {
     
     @Id

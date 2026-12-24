@@ -1,0 +1,141 @@
+<section class="area-page" aria-labelledby="area-page-title">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Network setup</p>
+      <h1 id="area-page-title">Area Management</h1>
+      <p class="page-description">Organize machines into areas and manage their room classifications.</p>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button type="button" (click)="loadData()" [disabled]="loading()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        Refresh
+      </button>
+      <button mat-flat-button color="primary" type="button" (click)="openCreateDialog()" [disabled]="loading()">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        Add area
+      </button>
+    </div>
+  </header>
+
+  <div class="summary-grid" *ngIf="!loading() && !loadError()">
+    <mat-card appearance="outlined" class="summary-card">
+      <mat-card-content>
+        <span class="summary-label">Total areas</span>
+        <strong class="summary-value">{{ areas().length }}</strong>
+      </mat-card-content>
+    </mat-card>
+    <mat-card appearance="outlined" class="summary-card">
+      <mat-card-content>
+        <span class="summary-label">Active machines</span>
+        <strong class="summary-value">{{ totalActiveMachines() }}</strong>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <mat-card appearance="outlined" class="area-card">
+    <mat-card-content>
+      <div class="list-toolbar" role="search" aria-label="Filter areas">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Search areas</mat-label>
+          <input
+            matInput
+            type="search"
+            name="areaSearch"
+            [formControl]="searchControl"
+            autocomplete="off"
+            placeholder="Name, ID, or room type"
+          >
+          <mat-icon matSuffix aria-hidden="true">search</mat-icon>
+        </mat-form-field>
+        <span class="result-count">{{ filteredAreas().length }} of {{ areas().length }} areas</span>
+      </div>
+
+      <div class="state-container" *ngIf="loading()">
+        <mat-spinner diameter="42" aria-label="Loading areas"></mat-spinner>
+        <p>Loading areas…</p>
+      </div>
+
+      <div class="state-container error-state" role="alert" *ngIf="loadError() as error">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <h2>Unable to load areas</h2>
+        <p>{{ error }}</p>
+        <button mat-stroked-button type="button" (click)="loadData()">Try again</button>
+      </div>
+
+      <ng-container *ngIf="!loading() && !loadError()">
+        <div class="state-container" *ngIf="areas().length === 0">
+          <mat-icon class="state-icon" aria-hidden="true">meeting_room</mat-icon>
+          <h2>No areas yet</h2>
+          <p>Create an area before assigning machines to it.</p>
+          <button mat-flat-button color="primary" type="button" (click)="openCreateDialog()">
+            <mat-icon aria-hidden="true">add</mat-icon>
+            Create first area
+          </button>
+        </div>
+
+        <div class="state-container" *ngIf="areas().length > 0 && filteredAreas().length === 0">
+          <mat-icon class="state-icon" aria-hidden="true">search_off</mat-icon>
+          <h2>No matching areas</h2>
+          <p>Try a different name, ID, or room type.</p>
+          <button mat-stroked-button type="button" (click)="clearSearch()">Clear search</button>
+        </div>
+
+        <div
+          class="table-wrapper"
+          *ngIf="filteredAreas().length > 0"
+          tabindex="0"
+          role="region"
+          aria-labelledby="area-table-caption"
+        >
+          <table class="area-table">
+            <caption id="area-table-caption" class="visually-hidden">
+              Areas with room types, active machine counts, and management actions
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Area</th>
+                <th scope="col">Room type</th>
+                <th scope="col">Active machines</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let area of filteredAreas(); trackBy: trackByAreaId">
+                <th scope="row" data-label="Area">
+                  <span class="area-name">{{ area.areaName }}</span>
+                  <span class="area-id">ID {{ area.areaId }}</span>
+                </th>
+                <td data-label="Room type">{{ area.roomType }}</td>
+                <td data-label="Active machines">{{ area.machineCount }}</td>
+                <td data-label="Actions" class="actions-cell">
+                  <button
+                    mat-icon-button
+                    type="button"
+                    (click)="openEditDialog(area)"
+                    [disabled]="deletingId() === area.areaId"
+                    [attr.aria-label]="'Edit area ' + area.areaName"
+                    matTooltip="Edit area"
+                  >
+                    <mat-icon aria-hidden="true">edit</mat-icon>
+                  </button>
+                  <button
+                    mat-icon-button
+                    color="warn"
+                    type="button"
+                    (click)="deleteArea(area)"
+                    [disabled]="deletingId() === area.areaId"
+                    [attr.aria-label]="'Delete area ' + area.areaName"
+                    matTooltip="Delete area"
+                  >
+                    <mat-spinner *ngIf="deletingId() === area.areaId" diameter="20" aria-hidden="true"></mat-spinner>
+                    <mat-icon *ngIf="deletingId() !== area.areaId" aria-hidden="true">delete</mat-icon>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </ng-container>
+    </mat-card-content>
+  </mat-card>
+</section>

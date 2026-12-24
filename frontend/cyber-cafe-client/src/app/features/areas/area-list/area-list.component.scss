@@ -1,0 +1,332 @@
+:host {
+  display: block;
+}
+
+.area-page {
+  max-width: 75rem;
+  margin-inline: auto;
+  padding: 0.25rem;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--mat-app-primary, #3f51b5);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  line-height: 1.2;
+}
+
+.page-description {
+  max-width: 42rem;
+  margin: 0.5rem 0 0;
+  color: var(--mat-app-on-surface-variant, #5f6368);
+  line-height: 1.5;
+}
+
+.header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.75rem;
+}
+
+.header-actions button {
+  min-height: 2.75rem;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 1rem;
+  max-width: 32rem;
+  margin-bottom: 1rem;
+}
+
+.area-page .mat-card {
+  margin: 0;
+  padding: 0;
+}
+
+.summary-card {
+  background: var(--mat-app-surface-container-low, #f8f9ff);
+}
+
+.summary-card mat-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem !important;
+}
+
+.summary-label {
+  color: var(--mat-app-on-surface-variant, #5f6368);
+  font-size: 0.875rem;
+}
+
+.summary-value {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.area-card {
+  overflow: hidden;
+}
+
+.area-card > mat-card-content {
+  padding: 1rem !important;
+}
+
+.list-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.area-page .search-field {
+  width: min(100%, 24rem);
+  margin-bottom: 0;
+}
+
+.result-count {
+  flex: 0 0 auto;
+  color: var(--mat-app-on-surface-variant, #5f6368);
+  font-size: 0.875rem;
+}
+
+.state-container {
+  display: flex;
+  min-height: 16rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.state-container h2 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 1.1rem;
+}
+
+.state-container p {
+  max-width: 32rem;
+  margin: 0 0 1rem;
+  color: var(--mat-app-on-surface-variant, #5f6368);
+  line-height: 1.5;
+}
+
+.state-icon {
+  width: 3rem;
+  height: 3rem;
+  color: var(--mat-app-on-surface-variant, #5f6368);
+  font-size: 3rem;
+}
+
+.error-state {
+  color: var(--mat-app-error, #ba1a1a);
+}
+
+.error-state > mat-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 2.5rem;
+}
+
+.table-wrapper {
+  max-inline-size: 100%;
+  overflow: auto;
+  border: 1px solid var(--mat-app-outline-variant, #dadce0);
+  border-radius: 0.75rem;
+  container-type: inline-size;
+}
+
+.table-wrapper:focus-visible {
+  outline: 3px solid var(--mat-app-primary, #3f51b5);
+  outline-offset: 3px;
+}
+
+.area-table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.area-table th,
+.area-table td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--mat-app-outline-variant, #e4e6eb);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.area-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  color: var(--mat-app-on-surface-variant, #5f6368);
+  background: var(--mat-app-surface-container, #f0f1f5);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.area-table tbody th {
+  font-weight: 500;
+}
+
+.area-table tbody tr:last-child th,
+.area-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.area-table tbody tr:hover {
+  background: var(--mat-app-surface-container-low, #f8f9ff);
+}
+
+.area-name {
+  display: block;
+  font-weight: 650;
+}
+
+.area-id {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--mat-app-on-surface-variant, #5f6368);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.area-table .actions-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.actions-cell button {
+  min-width: 3rem;
+  min-height: 3rem;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+@container (width < 40rem) {
+  .area-table {
+    min-width: 0;
+  }
+
+  .area-table,
+  .area-table tbody,
+  .area-table tr,
+  .area-table th,
+  .area-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .area-table thead {
+    display: none;
+  }
+
+  .area-table tbody {
+    display: grid;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--mat-app-surface-container-low, #f8f9ff);
+  }
+
+  .area-table tbody tr {
+    overflow: hidden;
+    border: 1px solid var(--mat-app-outline-variant, #dadce0);
+    border-radius: 0.75rem;
+    background: var(--mat-app-surface, #fff);
+  }
+
+  .area-table tbody th[scope='row'] {
+    position: static;
+    padding: 1rem;
+    border-bottom: 1px solid var(--mat-app-outline-variant, #e4e6eb);
+    background: var(--mat-app-surface-container-low, #f8f9ff);
+  }
+
+  .area-table td {
+    display: grid;
+    grid-template-columns: minmax(7rem, 40%) 1fr;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .area-table td::before {
+    content: attr(data-label);
+    color: var(--mat-app-on-surface-variant, #5f6368);
+    font-size: 0.8rem;
+    font-weight: 650;
+  }
+
+  .area-table td.actions-cell {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    border-bottom: 0;
+  }
+
+  .area-table td.actions-cell::before {
+    content: none;
+  }
+}
+
+@media (max-width: 45rem) {
+  .page-header,
+  .list-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .header-actions {
+    width: 100%;
+  }
+
+  .header-actions button {
+    flex: 1;
+  }
+
+  .area-page .search-field {
+    width: 100%;
+  }
+
+  .result-count {
+    align-self: flex-end;
+  }
+}
+
+@media (pointer: coarse) {
+  .header-actions button,
+  .actions-cell button {
+    min-height: 3rem;
+  }
+}

@@ -11,11 +11,12 @@ import java.util.List;
 
 public interface BillingRepository extends JpaRepository<Billing, Long> {
     
-    List<Billing> findByOnlineIDAndMemberIDOrderByBillingIDDesc(Long onlineID, Long memberID);
+    // Commented out methods that reference non-existent fields
+    // List<Billing> findByOnlineIDAndMemberIDOrderByBillingIDDesc(Long onlineID, Long memberID);
 
-    Billing findTopByMemberIDAndEndTimeIsNullOrderByBillingIDDesc(Long memberID);
+    // Billing findTopByMemberIDAndEndTimeIsNullOrderByBillingIDDesc(Long memberID);
 
-    @Modifying
-    @Query("UPDATE Billing b SET b.nextCostTimestamp = :nextCost, b.maxEndTimestamp = :maxEnd WHERE b.billingID = :billingId")
-    int updateBillingTimestamps(@Param("billingId") Long billingId, @Param("nextCost") LocalDateTime nextCost, @Param("maxEnd") LocalDateTime maxEnd);
+    // @Modifying
+    // @Query("UPDATE Billing b SET b.nextCostTimestamp = :nextCost, b.maxEndTimestamp = :maxEnd WHERE b.billingID = :billingId")
+    // int updateBillingTimestamps(@Param("billingId") Long billingId, @Param("nextCost") LocalDateTime nextCost, @Param("maxEnd") LocalDateTime maxEnd);
 }

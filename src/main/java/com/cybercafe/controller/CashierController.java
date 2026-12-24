@@ -1,18 +1,28 @@
 package com.cybercafe.controller;
 
+import com.cybercafe.model.Area;
 import com.cybercafe.model.Online;
+import com.cybercafe.model.exception.SurfException;
 import com.cybercafe.model.dto.request.*;
+import com.cybercafe.model.dto.response.MemberResponse;
+import com.cybercafe.model.dto.response.OnlineUserResponse;
+import com.cybercafe.model.dto.response.UserInfoResponse;
 import com.cybercafe.service.MachineService;
 import com.cybercafe.service.SurfLogicService;
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
 
+@Validated
 @RestController
 @RequestMapping("/api/v1/cashier")
 @RequiredArgsConstructor
@@ -47,7 +57,7 @@ public class CashierController extends BaseController {
     }
 
     @GetMapping("/online-users")
-    public ResponseEntity<Object> listOnlineUsers() {
+    public ResponseEntity<List<OnlineUserResponse>> listOnlineUsers() {
         return ResponseEntity.ok(surfLogicService.queryOnlineUserList());
     }
 
@@ -58,7 +68,7 @@ public class CashierController extends BaseController {
     }
 
     @GetMapping("/members/{memberId}")
-    public ResponseEntity<Object> getMember(@PathVariable Long memberId) {
+    public ResponseEntity<UserInfoResponse> getMember(@PathVariable Long memberId) {
         return ResponseEntity.ok(surfLogicService.queryUser(memberId));
     }
 
@@ -95,7 +105,7 @@ public class CashierController extends BaseController {
     }
 
     @PostMapping("/members")
-    public ResponseEntity<Object> addMember(@RequestBody Map<String, Object> data) {
+    public ResponseEntity<MemberResponse> addMember(@RequestBody Map<String, Object> data) {
         return ResponseEntity.ok(surfLogicService.addUser(data));
     }
 
@@ -132,29 +142,29 @@ public class CashierController extends BaseController {
     }
 
     @GetMapping("/members")
-    public ResponseEntity<Object> searchMembers(@RequestParam(required = false) String query) {
+    public ResponseEntity<List<MemberResponse>> searchMembers(@RequestParam(required = false) String query) {
         return ResponseEntity.ok(surfLogicService.searchUser(query));
     }
 
     @GetMapping("/members/by-code")
-    public ResponseEntity<Object> queryMemberByCode(
+    public ResponseEntity<MemberResponse> queryMemberByCode(
             @RequestParam String contype,
             @RequestParam String code) {
         return ResponseEntity.ok(surfLogicService.queryMemberInfo(contype, code));
     }
 
     @GetMapping("/members/by-account")
-    public ResponseEntity<Object> queryMemberByAccount(@RequestParam String account) {
+    public ResponseEntity<MemberResponse> queryMemberByAccount(@RequestParam String account) {
         return ResponseEntity.ok(surfLogicService.queryUserBaseInfo(account));
     }
 
     @GetMapping("/members/member-id")
-    public ResponseEntity<Object> getMemberId(@RequestParam String query) {
+    public ResponseEntity<Long> getMemberId(@RequestParam String query) {
         return ResponseEntity.ok(surfLogicService.getMemberId(query));
     }
 
     @GetMapping("/duty")
-    public ResponseEntity<Object> getDutyData(@RequestParam Map<String, Object> params) {
+    public ResponseEntity<Map<String, Object>> getDutyData(@RequestParam Map<String, Object> params) {
         return ResponseEntity.ok(surfLogicService.getDutyData(params));
     }
 
@@ -170,7 +180,31 @@ public class CashierController extends BaseController {
     }
 
     @GetMapping("/areas")
-    public ResponseEntity<List<com.cybercafe.model.Area>> listAreas(@RequestParam Long gid) {
+    public ResponseEntity<List<Area>> listAreas(@RequestParam @Min(1) Long gid) {
         return ResponseEntity.ok(machineService.loadAreas(gid));
+    }
+
+    @PostMapping("/areas")
+    public ResponseEntity<Area> createArea(
+            @RequestParam @Min(1) Long gid,
+            @Valid @RequestBody AreaRequest request) throws SurfException {
+        Area area = machineService.createArea(gid, request.areaName(), request.roomType());
+        return ResponseEntity.status(HttpStatus.CREATED).body(area);
+    }
+
+    @PutMapping("/areas/{areaId}")
+    public ResponseEntity<Area> updateArea(
+            @PathVariable @Min(1) Long areaId,
+            @RequestParam @Min(1) Long gid,
+            @Valid @RequestBody AreaRequest request) throws SurfException {
+        return ResponseEntity.ok(machineService.updateArea(gid, areaId, request.areaName(), request.roomType()));
+    }
+
+    @DeleteMapping("/areas/{areaId}")
+    public ResponseEntity<Void> deleteArea(
+            @PathVariable @Min(1) Long areaId,
+            @RequestParam @Min(1) Long gid) throws SurfException {
+        machineService.deleteArea(gid, areaId);
+        return ResponseEntity.noContent().build();
     }
 }

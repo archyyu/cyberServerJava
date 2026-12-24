@@ -1,0 +1,70 @@
+<h2 mat-dialog-title id="area-form-title">{{ data.area ? 'Edit area' : 'Add area' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()" aria-labelledby="area-form-title">
+  <mat-dialog-content class="dialog-content">
+    <p class="dialog-description">
+      {{ data.area ? 'Update this area’s name or room classification.' : 'Create an area for grouping cafe machines.' }}
+    </p>
+
+    <div class="server-error" role="alert" *ngIf="serverError() as error">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <span>{{ error }}</span>
+    </div>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Area name</mat-label>
+      <input
+        #areaNameInput
+        matInput
+        type="text"
+        name="areaName"
+        formControlName="areaName"
+        required
+        maxlength="100"
+        autocomplete="off"
+        enterkeyhint="next"
+        cdkFocusInitial
+      >
+      <mat-hint align="end">{{ form.controls.areaName.value.length }}/100</mat-hint>
+      <mat-error *ngIf="form.controls.areaName.hasError('required') || form.controls.areaName.hasError('whitespace')">
+        Enter an area name.
+      </mat-error>
+      <mat-error *ngIf="form.controls.areaName.hasError('maxlength')">
+        Use 100 characters or fewer.
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Room type</mat-label>
+      <input
+        #roomTypeInput
+        matInput
+        type="number"
+        name="roomType"
+        formControlName="roomType"
+        required
+        min="0"
+        step="1"
+        inputmode="numeric"
+        enterkeyhint="done"
+        aria-describedby="room-type-hint"
+      >
+      <mat-hint id="room-type-hint">Numeric room classification used by pricing rules.</mat-hint>
+      <mat-error *ngIf="form.controls.roomType.hasError('required')">
+        Enter a room type.
+      </mat-error>
+      <mat-error *ngIf="form.controls.roomType.hasError('min') || form.controls.roomType.hasError('pattern')">
+        Enter a whole number of 0 or greater.
+      </mat-error>
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="cancel()" [disabled]="saving()">Cancel</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
+      <mat-spinner *ngIf="saving()" diameter="18" aria-hidden="true"></mat-spinner>
+      <mat-icon *ngIf="!saving()" aria-hidden="true">{{ data.area ? 'save' : 'add' }}</mat-icon>
+      {{ saving() ? 'Saving…' : (data.area ? 'Save changes' : 'Create area') }}
+    </button>
+  </mat-dialog-actions>
+</form>
