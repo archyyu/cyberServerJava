@@ -1,0 +1,60 @@
+<h2 mat-dialog-title>{{ getTitle() }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form">
+    <div class="form-fields">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Machine Name</mat-label>
+        <input matInput formControlName="machineName" placeholder="e.g., PC-001, Computer-1">
+        <mat-error *ngIf="form.get('machineName')?.hasError('required')">
+          Machine name is required
+        </mat-error>
+        <mat-error *ngIf="form.get('machineName')?.hasError('maxlength')">
+          Machine name must not exceed 100 characters
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Area</mat-label>
+        <mat-select formControlName="areaId">
+          <mat-option *ngFor="let area of areas()" [value]="area.areaId">
+            {{ area.areaName }}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('areaId')?.hasError('required')">
+          Area is required
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>IP Address</mat-label>
+        <input matInput formControlName="ip" placeholder="e.g., 192.168.1.100">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>MAC Address</mat-label>
+        <input matInput formControlName="mac" placeholder="e.g., 00:1A:2B:3C:4D:5E">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>IP Mask</mat-label>
+        <input matInput formControlName="ipMask" placeholder="e.g., 255.255.255.0">
+      </mat-form-field>
+    </div>
+
+    <div class="error-state" *ngIf="error()">
+      <mat-icon color="warn">error_outline</mat-icon>
+      <p>{{ error() }}</p>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()" [disabled]="saving()">
+    Cancel
+  </button>
+  <button mat-raised-button color="primary" (click)="save()" [disabled]="form.invalid || saving()">
+    <span *ngIf="!saving()">Save</span>
+    <mat-spinner *ngIf="saving()" diameter="20"></mat-spinner>
+  </button>
+</mat-dialog-actions>

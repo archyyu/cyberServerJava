@@ -1,0 +1,136 @@
+<div class="week-price-list">
+  <div class="header">
+    <h1>Week Prices</h1>
+    <div class="actions">
+      <button mat-raised-button color="primary" (click)="openCreateDialog()" [disabled]="loading()">
+        <mat-icon>add</mat-icon>
+        Add Week Price
+      </button>
+      <button mat-button (click)="loadData()" [disabled]="loading()" class="refresh-btn">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <mat-card>
+    <mat-card-content>
+      <div class="filters">
+        <div class="filter-group">
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Search</mat-label>
+            <input matInput [formControl]="searchControl" placeholder="Search...">
+            <button matSuffix mat-icon-button (click)="clearSearch()" *ngIf="searchControl.value">
+              <mat-icon>close</mat-icon>
+            </button>
+          </mat-form-field>
+        </div>
+        
+        <div class="filter-group">
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Area</mat-label>
+            <mat-select [formControl]="areaFilterControl" placeholder="All areas">
+              <mat-option value="">All Areas</mat-option>
+              <mat-option *ngFor="let area of areas()" [value]="area.areaId">
+                {{ area.areaName }}
+              </mat-option>
+            </mat-select>
+            <button matSuffix mat-icon-button (click)="clearAreaFilter()" *ngIf="areaFilterControl.value">
+              <mat-icon>close</mat-icon>
+            </button>
+          </mat-form-field>
+        </div>
+        
+        <div class="filter-group">
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Member Type</mat-label>
+            <mat-select [formControl]="memberTypeFilterControl" placeholder="All types">
+              <mat-option value="">All Types</mat-option>
+              <mat-option *ngFor="let type of memberTypes()" [value]="type.typeId">
+                {{ type.typeName }} ({{ type.discount }}%)
+              </mat-option>
+            </mat-select>
+            <button matSuffix mat-icon-button (click)="clearMemberTypeFilter()" *ngIf="memberTypeFilterControl.value">
+              <mat-icon>close</mat-icon>
+            </button>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <div class="loading-state" *ngIf="loading()">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+
+      <div class="error-state" *ngIf="loadError()">
+        <mat-icon color="warn">error_outline</mat-icon>
+        <p>{{ loadError() }}</p>
+        <button mat-raised-button color="primary" (click)="loadData()">Retry</button>
+      </div>
+
+      <div class="empty-state" *ngIf="!loading() && filteredWeekPrices().length === 0">
+        <mat-icon color="disabled">attach_money</mat-icon>
+        <p>No week prices found</p>
+        <p class="hint">Add a week price to set pricing for a specific area and member type combination.</p>
+      </div>
+
+      <div class="table-container" *ngIf="filteredWeekPrices().length > 0">
+        <table mat-table [dataSource]="filteredWeekPrices()" class="mat-elevation-z8">
+          <ng-container matColumnDef="ruleId">
+            <th mat-header-cell *matHeaderCellDef>ID</th>
+            <td mat-cell *matCellDef="let wp">{{ wp.ruleId }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="areaName">
+            <th mat-header-cell *matHeaderCellDef>Area</th>
+            <td mat-cell *matCellDef="let wp">{{ getAreaName(wp.areaId) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="memberTypeName">
+            <th mat-header-cell *matHeaderCellDef>Member Type</th>
+            <td mat-cell *matCellDef="let wp">{{ getMemberTypeName(wp.memberType) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="ignoreTime">
+            <th mat-header-cell *matHeaderCellDef>Ignore Time (min)</th>
+            <td mat-cell *matCellDef="let wp">{{ wp.ignoreTime }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="startPrice">
+            <th mat-header-cell *matHeaderCellDef>Start Price</th>
+            <td mat-cell *matCellDef="let wp">{{ wp.startPrice | currency:'RMB ' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="minCostPrice">
+            <th mat-header-cell *matHeaderCellDef>Min Cost Price</th>
+            <td mat-cell *matCellDef="let wp">{{ wp.minCostPrice | currency:'RMB ' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="price">
+            <th mat-header-cell *matHeaderCellDef>Price</th>
+            <td mat-cell *matCellDef="let wp">{{ wp.price }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let wp">
+              <div class="action-buttons">
+                <button mat-icon-button color="primary" (click)="openEditDialog(wp)"
+                        [matTooltip]="'Edit week price'" matTooltipPosition="above">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button color="warn" (click)="deleteWeekPrice(wp)"
+                        [disabled]="deletingId() === wp.ruleId"
+                        [matTooltip]="'Delete week price'" matTooltipPosition="above">
+                  <mat-icon *ngIf="deletingId() !== wp.ruleId">delete</mat-icon>
+                  <mat-spinner *ngIf="deletingId() === wp.ruleId" diameter="20"></mat-spinner>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" [class.deleting]="deletingId() === row.ruleId"></tr>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,0 +1,47 @@
+<h2 mat-dialog-title>{{ getTitle() }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form">
+    <div class="form-fields">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Type Name</mat-label>
+        <input matInput formControlName="typeName" placeholder="e.g., VIP, Regular, Student">
+        <mat-error *ngIf="form.get('typeName')?.hasError('required')">
+          Type name is required
+        </mat-error>
+        <mat-error *ngIf="form.get('typeName')?.hasError('maxlength')">
+          Type name must not exceed 100 characters
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Discount (%)</mat-label>
+        <input matInput formControlName="discount" type="number" min="0" max="100" placeholder="0-100">
+        <mat-error *ngIf="form.get('discount')?.hasError('required')">
+          Discount is required
+        </mat-error>
+        <mat-error *ngIf="form.get('discount')?.hasError('min')">
+          Discount must be at least 0
+        </mat-error>
+        <mat-error *ngIf="form.get('discount')?.hasError('max')">
+          Discount must be at most 100
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="error-state" *ngIf="error()">
+      <mat-icon color="warn">error_outline</mat-icon>
+      <p>{{ error() }}</p>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()" [disabled]="saving()">
+    Cancel
+  </button>
+  <button mat-raised-button color="primary" (click)="save()" [disabled]="form.invalid || saving()">
+    <span *ngIf="!saving()">Save</span>
+    <mat-spinner *ngIf="saving()" diameter="20"></mat-spinner>
+  </button>
+</mat-dialog-actions>

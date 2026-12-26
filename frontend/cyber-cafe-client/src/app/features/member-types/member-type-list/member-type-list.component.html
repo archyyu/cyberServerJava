@@ -1,0 +1,83 @@
+<div class="member-type-list">
+  <div class="header">
+    <h1>Member Types</h1>
+    <div class="actions">
+      <button mat-raised-button color="primary" (click)="openCreateDialog()" [disabled]="loading()">
+        <mat-icon>add</mat-icon>
+        Add Member Type
+      </button>
+      <button mat-button (click)="loadData()" [disabled]="loading()" class="refresh-btn">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <mat-card>
+    <mat-card-content>
+      <div class="search-box">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Search</mat-label>
+          <input matInput [formControl]="searchControl" placeholder="Search by name, ID, or discount...">
+          <button matSuffix mat-icon-button (click)="clearSearch()" *ngIf="searchControl.value">
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-form-field>
+      </div>
+
+      <div class="loading-state" *ngIf="loading()">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+
+      <div class="error-state" *ngIf="loadError()">
+        <mat-icon color="warn">error_outline</mat-icon>
+        <p>{{ loadError() }}</p>
+        <button mat-raised-button color="primary" (click)="loadData()">Retry</button>
+      </div>
+
+      <div class="empty-state" *ngIf="!loading() && filteredMemberTypes().length === 0">
+        <mat-icon color="disabled">group_work</mat-icon>
+        <p>No member types found</p>
+      </div>
+
+      <div class="table-container" *ngIf="filteredMemberTypes().length > 0">
+        <table mat-table [dataSource]="filteredMemberTypes()" class="mat-elevation-z8">
+          <ng-container matColumnDef="typeId">
+            <th mat-header-cell *matHeaderCellDef>ID</th>
+            <td mat-cell *matCellDef="let type">{{ type.typeId }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="typeName">
+            <th mat-header-cell *matHeaderCellDef>Name</th>
+            <td mat-cell *matCellDef="let type">{{ type.typeName }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="discount">
+            <th mat-header-cell *matHeaderCellDef>Discount (%)</th>
+            <td mat-cell *matCellDef="let type">{{ type.discount }}%</td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let type">
+              <div class="action-buttons">
+                <button mat-icon-button color="primary" (click)="openEditDialog(type)"
+                        [matTooltip]="'Edit member type'" matTooltipPosition="above">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button color="warn" (click)="deleteMemberType(type)"
+                        [disabled]="deletingId() === type.typeId"
+                        [matTooltip]="'Delete member type'" matTooltipPosition="above">
+                  <mat-icon *ngIf="deletingId() !== type.typeId">delete</mat-icon>
+                  <mat-spinner *ngIf="deletingId() === type.typeId" diameter="20"></mat-spinner>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" [class.deleting]="deletingId() === row.typeId"></tr>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

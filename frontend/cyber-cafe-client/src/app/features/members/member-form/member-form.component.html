@@ -1,0 +1,144 @@
+<div class="member-form">
+  <div class="header">
+    <button mat-icon-button (click)="cancel()" [disabled]="saving()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h1>{{ getTitle() }}</h1>
+    <div class="spacer"></div>
+  </div>
+
+  <mat-card>
+    <mat-card-content>
+      <form [formGroup]="form" *ngIf="!loading()">
+        <div class="form-grid">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Account</mat-label>
+            <input matInput formControlName="account" placeholder="Member account/username">
+            <mat-error *ngIf="form.get('account')?.hasError('required')">
+              Account is required
+            </mat-error>
+            <mat-error *ngIf="form.get('account')?.hasError('maxlength')">
+              Account must not exceed 50 characters
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Member Name</mat-label>
+            <input matInput formControlName="memberName" placeholder="Full name">
+            <mat-error *ngIf="form.get('memberName')?.hasError('required')">
+              Name is required
+            </mat-error>
+            <mat-error *ngIf="form.get('memberName')?.hasError('maxlength')">
+              Name must not exceed 100 characters
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Password</mat-label>
+            <input matInput formControlName="password" type="password" [placeholder]="isEditMode() ? 'Leave blank to keep current' : 'Enter password'">
+            <mat-error *ngIf="form.get('password')?.hasError('required') && !isEditMode()">
+              Password is required
+            </mat-error>
+            <mat-error *ngIf="form.get('password')?.hasError('minlength')">
+              Password must be at least 6 characters
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Phone</mat-label>
+            <input matInput formControlName="phone" placeholder="Phone number">
+            <mat-error *ngIf="form.get('phone')?.hasError('maxlength')">
+              Phone must not exceed 20 characters
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>QQ</mat-label>
+            <input matInput formControlName="qq" placeholder="QQ number">
+            <mat-error *ngIf="form.get('qq')?.hasError('maxlength')">
+              QQ must not exceed 20 characters
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Gender</mat-label>
+            <mat-select formControlName="sex">
+              <mat-option [value]="1">Male</mat-option>
+              <mat-option [value]="2">Female</mat-option>
+              <mat-option [value]="0">Other</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Birthday</mat-label>
+            <input matInput formControlName="birthDay" placeholder="YYYY-MM-DD">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Member Type</mat-label>
+            <mat-select formControlName="memberType">
+              <mat-option *ngFor="let type of memberTypes()" [value]="type.typeId">
+                {{ type.typeName }} (Discount: {{ type.discount }}%)
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="form.get('memberType')?.hasError('required')">
+              Member type is required
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Base Balance</mat-label>
+            <input matInput formControlName="baseBalance" type="number" min="0">
+            <mat-error *ngIf="form.get('baseBalance')?.hasError('required')">
+              Base balance is required
+            </mat-error>
+            <mat-error *ngIf="form.get('baseBalance')?.hasError('min')">
+              Balance cannot be negative
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Award Balance</mat-label>
+            <input matInput formControlName="awardBalance" type="number" min="0">
+            <mat-error *ngIf="form.get('awardBalance')?.hasError('required')">
+              Award balance is required
+            </mat-error>
+            <mat-error *ngIf="form.get('awardBalance')?.hasError('min')">
+              Balance cannot be negative
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Cash Balance</mat-label>
+            <input matInput formControlName="cashBalance" type="number" min="0">
+            <mat-error *ngIf="form.get('cashBalance')?.hasError('required')">
+              Cash balance is required
+            </mat-error>
+            <mat-error *ngIf="form.get('cashBalance')?.hasError('min')">
+              Balance cannot be negative
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="error-state" *ngIf="error()">
+          <mat-icon color="warn">error_outline</mat-icon>
+          <p>{{ error() }}</p>
+        </div>
+
+        <div class="form-actions">
+          <button mat-button (click)="cancel()" [disabled]="saving()">
+            Cancel
+          </button>
+          <button mat-raised-button color="primary" (click)="save()" [disabled]="form.invalid || saving()">
+            <span *ngIf="!saving()">Save</span>
+            <mat-spinner *ngIf="saving()" diameter="20"></mat-spinner>
+          </button>
+        </div>
+      </form>
+
+      <div class="loading-state" *ngIf="loading()">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>
