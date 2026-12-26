@@ -122,4 +122,66 @@ public class MachineService {
         return this.getArea(machineItem);
     }
 
+    // Machine CRUD operations
+
+    public List<Machine> loadAllMachines(long gid) {
+        return this.machineRepository.findByGid(gid);
+    }
+
+    @Transactional
+    public Machine createMachine(long gid, String machineName, Integer areaId, String mac, String ip, String ipMask) throws SurfException {
+        String normalizedName = this.validateMachine(machineName);
+        if (this.machineRepository.existsByGidAndMachineNameIgnoreCase(gid, normalizedName)) {
+            throw new SurfException("Machine name already exists");
+        }
+        
+        Machine machine = new Machine();
+        machine.setGid(gid);
+        machine.setMachineName(normalizedName);
+        machine.setAreaId(areaId);
+        machine.setMac(mac);
+        machine.setIp(ip);
+        machine.setIpMask(ipMask);
+        machine.setState(1);
+        return this.machineRepository.save(machine);
+    }
+
+    @Transactional
+    public Machine updateMachine(long gid, long machineID, String machineName, Integer areaId, String mac, String ip, String ipMask) throws SurfException {
+        String normalizedName = this.validateMachine(machineName);
+        Machine machine = this.getOwnedMachine(gid, machineID);
+        if (this.machineRepository.existsByGidAndMachineNameIgnoreCaseAndMachineIDNot(gid, normalizedName, machineID)) {
+            throw new SurfException("Machine name already exists");
+        }
+        
+        machine.setMachineName(normalizedName);
+        machine.setAreaId(areaId);
+        machine.setMac(mac);
+        machine.setIp(ip);
+        machine.setIpMask(ipMask);
+        return this.machineRepository.save(machine);
+    }
+
+    @Transactional
+    public void deleteMachine(long gid, long machineID) throws SurfException {
+        Machine machine = this.getOwnedMachine(gid, machineID);
+        this.machineRepository.delete(machine);
+    }
+
+    private Machine getOwnedMachine(long gid, long machineID) throws SurfException {
+        return this.machineRepository.findByMachineIDAndGid(machineID, gid)
+                .orElseThrow(() -> new SurfException("Machine not found"));
+    }
+
+    private String validateMachine(String machineName) throws SurfException {
+        if (machineName == null || machineName.isBlank()) {
+            throw new SurfException("Machine name is required");
+        }
+        String normalizedName = machineName.trim();
+        if (normalizedName.length() > 100) {
+            throw new SurfException("Machine name must not exceed 100 characters");
+        }
+        return normalizedName;
+    }
+
 }

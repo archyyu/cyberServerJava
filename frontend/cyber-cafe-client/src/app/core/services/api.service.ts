@@ -2,6 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Area, AreaRequest, Machine } from '../models/machine.model';
+import { MemberType, MemberTypeRequest, MemberTypeResponse } from '../models/member-type.model';
+import { WeekPrice, WeekPriceRequest, WeekPriceResponse } from '../models/week-price.model';
 
 const API_BASE_URL = 'http://localhost:18000/api/v1';
 
@@ -131,6 +133,34 @@ export class ApiService {
     });
   }
 
+  getAllMachines(gid: number): Observable<Machine[]> {
+    return this.http.get<Machine[]>(`${API_BASE_URL}/cashier/machines/all`, {
+      headers: this.getHeaders(),
+      params: { gid }
+    });
+  }
+
+  createMachine(gid: number, machine: any): Observable<Machine> {
+    return this.http.post<Machine>(`${API_BASE_URL}/cashier/machines`, machine, {
+      headers: this.getHeaders(),
+      params: { gid }
+    });
+  }
+
+  updateMachine(gid: number, machineID: number, machine: any): Observable<Machine> {
+    return this.http.put<Machine>(`${API_BASE_URL}/cashier/machines/${machineID}`, machine, {
+      headers: this.getHeaders(),
+      params: { gid }
+    });
+  }
+
+  deleteMachine(gid: number, machineID: number): Observable<void> {
+    return this.http.delete<void>(`${API_BASE_URL}/cashier/machines/${machineID}`, {
+      headers: this.getHeaders(),
+      params: { gid }
+    });
+  }
+
   getAreas(gid: number): Observable<Area[]> {
     return this.http.get<Area[]>(`${API_BASE_URL}/cashier/areas`, {
       headers: this.getHeaders(),
@@ -154,6 +184,35 @@ export class ApiService {
 
   deleteArea(gid: number, areaId: number): Observable<void> {
     return this.http.delete<void>(`${API_BASE_URL}/cashier/areas/${areaId}`, {
+      headers: this.getHeaders(),
+      params: { gid }
+    });
+  }
+
+  // Member Types
+  getMemberTypes(gid: number): Observable<MemberTypeResponse[]> {
+    return this.http.get<MemberTypeResponse[]>(`${API_BASE_URL}/cashier/member-types`, {
+      headers: this.getHeaders(),
+      params: { gid }
+    });
+  }
+
+  createMemberType(gid: number, request: MemberTypeRequest): Observable<MemberTypeResponse> {
+    return this.http.post<MemberTypeResponse>(`${API_BASE_URL}/cashier/member-types`, request, {
+      headers: this.getHeaders(),
+      params: { gid }
+    });
+  }
+
+  updateMemberType(gid: number, typeId: number, request: MemberTypeRequest): Observable<MemberTypeResponse> {
+    return this.http.put<MemberTypeResponse>(`${API_BASE_URL}/cashier/member-types/${typeId}`, request, {
+      headers: this.getHeaders(),
+      params: { gid }
+    });
+  }
+
+  deleteMemberType(gid: number, typeId: number): Observable<void> {
+    return this.http.delete<void>(`${API_BASE_URL}/cashier/member-types/${typeId}`, {
       headers: this.getHeaders(),
       params: { gid }
     });
@@ -198,5 +257,41 @@ export class ApiService {
 
   submitDutyData(data: any): Observable<any> {
     return this.http.post(`${API_BASE_URL}/cashier/duty`, data, { headers: this.getHeaders() });
+  }
+
+  // Week Prices
+  getWeekPrices(gid: number): Observable<WeekPriceResponse[]> {
+    return this.http.get<WeekPriceResponse[]>(`${API_BASE_URL}/cashier/week-prices`, {
+      headers: this.getHeaders(),
+      params: { gid }
+    });
+  }
+
+  getWeekPricesByArea(gid: number, areaId: number): Observable<WeekPriceResponse[]> {
+    return this.http.get<WeekPriceResponse[]>(`${API_BASE_URL}/cashier/week-prices/by-area`, {
+      headers: this.getHeaders(),
+      params: { gid, areaId }
+    });
+  }
+
+  createWeekPrice(gid: number, request: WeekPriceRequest): Observable<WeekPriceResponse> {
+    return this.http.post<WeekPriceResponse>(`${API_BASE_URL}/cashier/week-prices`, request, {
+      headers: this.getHeaders(),
+      params: { gid }
+    });
+  }
+
+  updateWeekPrice(gid: number, ruleId: number, request: WeekPriceRequest): Observable<WeekPriceResponse> {
+    return this.http.put<WeekPriceResponse>(`${API_BASE_URL}/cashier/week-prices/${ruleId}`, request, {
+      headers: this.getHeaders(),
+      params: { gid }
+    });
+  }
+
+  deleteWeekPrice(gid: number, ruleId: number): Observable<void> {
+    return this.http.delete<void>(`${API_BASE_URL}/cashier/week-prices/${ruleId}`, {
+      headers: this.getHeaders(),
+      params: { gid }
+    });
   }
 }

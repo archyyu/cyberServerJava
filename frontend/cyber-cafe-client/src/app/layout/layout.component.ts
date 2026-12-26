@@ -43,6 +43,14 @@ import { AuthService } from '../core/services/auth.service';
             <mat-icon>person</mat-icon>
             <span>Members</span>
           </a>
+          <a mat-list-item routerLink="/member-types" routerLinkActive="active" (click)="closeOnMobile()">
+            <mat-icon>group_work</mat-icon>
+            <span>Member Types</span>
+          </a>
+          <a mat-list-item routerLink="/week-prices" routerLinkActive="active" (click)="closeOnMobile()">
+            <mat-icon>attach_money</mat-icon>
+            <span>Week Prices</span>
+          </a>
           <a mat-list-item routerLink="/machines" routerLinkActive="active" (click)="closeOnMobile()">
             <mat-icon>computer</mat-icon>
             <span>Machines</span>

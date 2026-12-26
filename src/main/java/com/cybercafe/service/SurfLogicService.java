@@ -54,7 +54,7 @@ public class SurfLogicService {
     private final TimeService timeService;
 
 
-    public Online activateUser(Long gid, Long memberId, Long areaId, String machineName, Long durationId, Long periodId)
+    public Online activateMember(Long gid, Long memberId, Long areaId, String machineName, Long durationId, Long periodId)
         throws SurfException {
         
         Member member = this.memberService.findMember(gid, memberId).orElseThrow(() -> new SurfException("member is not exists"));
@@ -141,6 +141,8 @@ public class SurfLogicService {
 
         this.updateOnlineMachine(online, machine);
         this.costByWeek(netbar, online, member, weekPrice, this.timeService.now());
+
+
 
         return online;
     }
@@ -471,7 +473,7 @@ public class SurfLogicService {
     }
 
     @Transactional
-    public MemberResponse addUser(Map<String, Object> map) {
+    public MemberResponse addMember(Map<String, Object> map) {
         Member member = Member.builder()
                 .account((String) map.get("account"))
                 .memberName((String) map.get("memberName"))
@@ -480,11 +482,11 @@ public class SurfLogicService {
                 .qq((String) map.get("qq"))
                 .sex((Integer) map.getOrDefault("sex", 1))
                 .birthDay((String) map.get("birthDay"))
-                .memberType((Long) map.getOrDefault("memberType", 1L))
+                .memberType(((Number) map.getOrDefault("memberType", 1L)).longValue())
                 .baseBalance((Integer) map.getOrDefault("baseBalance", 0))
                 .awardBalance((Integer) map.getOrDefault("awardBalance", 0))
                 .cashBalance((Integer) map.getOrDefault("cashBalance", 0))
-                .gid((Long) map.getOrDefault("gid", 1L))
+                .gid(((Number) map.getOrDefault("gid", 1L)).longValue())
                 .onlineState(0)
                 .lastUpdateDate(this.timeService.nowLocalDateTime().toString())
                 .build();
@@ -702,8 +704,7 @@ public class SurfLogicService {
             return 0;
         }
         
-        // Parse the price string which contains hour:price pairs
-        // Format: "0:1,1:1,2:1,3:1,4:1,5:1,6:1,7:2,8:2,9:2,10:2,11:2,12:2,13:2,14:2,15:2,16:2,17:2,18:2,19:2,20:2,21:2,22:2,23:2"
+        // Parse the price string which contains hour price
         String priceStr = weekPrice.getPrice();
         if (priceStr == null || priceStr.isEmpty()) {
             return 0;
@@ -711,25 +712,16 @@ public class SurfLogicService {
         
         // Get hour from timestamp
         LocalDateTime dateTime = Instant.ofEpochSecond(timestamp).atZone(ZoneId.systemDefault()).toLocalDateTime();
-        int hour = dateTime.getHour();
+        int hour = dateTime.getHour(); //0 - 23
+        int weekDayIndex = dateTime.getDayOfWeek().getValue() - 1; // Monday = 0, Sunday = 6
+
+        String[] prices = priceStr.split(",");
         
-        // Parse the price string
-        String[] pairs = priceStr.split(",");
-        for (String pair : pairs) {
-            String[] parts = pair.split(":");
-            if (parts.length == 2) {
-                try {
-                    int hourStart = Integer.parseInt(parts[0].trim());
-                    float price = Float.parseFloat(parts[1].trim());
-                    if (hourStart == hour) {
-                        return Math.round(price);
-                    }
-                } catch (NumberFormatException e) {
-                    log.warn("Invalid price format: {}", pair);
-                }
-            }
+        try {
+            return Integer.parseInt(prices[weekDayIndex * 24 + hour]);
+        } catch (NumberFormatException e) {
+            log.warn("Invalid price format for hour {}: {}", hour, prices[weekDayIndex * 24 + hour]);
         }
-        
         return 0;
     }
 
@@ -789,6 +781,10 @@ public class SurfLogicService {
         online.setNextCostTimestamp(Instant.ofEpochSecond(timestamp + lastSeconds).atZone(ZoneId.systemDefault()).toLocalDateTime());
         this.onlineRepository.save(online);
 
+    }
+
+    public void updateMember(Member member) {
+        this.memberRepository.save(member);
     }
 
     private LocalDateTime timestampToLocalDateTime(long timestamp) {
@@ -970,6 +966,7 @@ public class SurfLogicService {
 
         this.updateOnlineCost(online, costPair, timestamp, lastSeconds);
         this.generateBilling(online, costPair, timestamp, lastSeconds);
+        this.updateMember(member);
 
         log.info("Deducted weekly cost for user {}: base {} award {}", member.getMemberId(), costPair.costBase(), costPair.costAward());
 

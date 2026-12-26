@@ -3,6 +3,8 @@ package com.cybercafe.model;
 import lombok.Data;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -11,6 +13,7 @@ import jakarta.persistence.Table;
 @Table(name = "netbar_weekprice")
 public class WeekPrice {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long ruleId;
     private Long areaId;
     private Long memberType;
@@ -18,4 +21,5 @@ public class WeekPrice {
     private Float startPrice;
     private Integer minCostPrice;
     private String price;
+    private Long gid;
 }

@@ -9,11 +9,15 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { Router, RouterModule, ActivatedRoute } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
-import { MemberResponse } from '../../../core/models/member.model';
+import { MemberResponse, Member } from '../../../core/models/member.model';
+import { ConfirmationDialogComponent } from '../../../shared/components/confirmation-dialog/confirmation-dialog.component';
 
 @Component({
   selector: 'app-member-list',
@@ -98,10 +102,6 @@ import { MemberResponse } from '../../../core/models/member.model';
                     <mat-icon>more_vert</mat-icon>
                   </button>
                   <mat-menu #menu="matMenu">
-                    <button mat-menu-item [routerLink]="['/members', member.memberId]">
-                      <mat-icon>info</mat-icon>
-                      <span>View</span>
-                    </button>
                     <button mat-menu-item [routerLink]="['/members/edit', member.memberId]">
                       <mat-icon>edit</mat-icon>
                       <span>Edit</span>
@@ -110,13 +110,17 @@ import { MemberResponse } from '../../../core/models/member.model';
                       <mat-icon>account_balance_wallet</mat-icon>
                       <span>Charge</span>
                     </button>
-                    <button mat-menu-item (click)="activateMember(member)">
+                    <button mat-menu-item (click)="activateMember(member)" [disabled]="member.onlineState === 1">
                       <mat-icon>play_arrow</mat-icon>
                       <span>Activate</span>
                     </button>
                     <button mat-menu-item (click)="logoffMember(member)" *ngIf="member.onlineState === 1">
                       <mat-icon>logout</mat-icon>
                       <span>Force Logoff</span>
+                    </button>
+                    <button mat-menu-item (click)="deleteMember(member)" *ngIf="member.onlineState === 0">
+                      <mat-icon>delete</mat-icon>
+                      <span>Delete</span>
                     </button>
                   </mat-menu>
                 </td>
@@ -223,12 +227,16 @@ export class MemberListComponent implements OnInit {
   private api = inject(ApiService);
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private authService = inject(AuthService);
+  private dialog = inject(MatDialog);
+  private snackBar = inject(MatSnackBar);
 
   loading = signal<boolean>(true);
   members = signal<MemberResponse[]>([]);
   displayedColumns: string[] = ['memberId', 'account', 'memberName', 'phone', 'balance', 'onlineStatus', 'actions'];
   searchForm: FormGroup;
+  deletingId = signal<number | null>(null);
 
   constructor() {
     this.searchForm = this.fb.group({
@@ -259,21 +267,66 @@ export class MemberListComponent implements OnInit {
     this.loadMembers(query);
   }
 
+  editMember(member: MemberResponse): void {
+    this.router.navigate(['/members/edit', member.memberId]);
+  }
+
+  deleteMember(member: MemberResponse): void {
+    const gid = this.authService.getUser()?.gid || 1;
+
+    this.dialog.open(ConfirmationDialogComponent, {
+      data: {
+        title: 'Delete member?',
+        message: `Delete "${member.memberName}" (${member.account})? This cannot be undone.`,
+        confirmText: 'Delete member',
+        cancelText: 'Keep member'
+      },
+      width: '26rem',
+      maxWidth: '95vw'
+    }).afterClosed().subscribe((confirmed: boolean | undefined) => {
+      if (!confirmed) {
+        return;
+      }
+
+      this.deletingId.set(member.memberId);
+      // Note: Backend doesn't have delete member endpoint yet
+      // For now, we'll just show a message
+      this.deletingId.set(null);
+      this.snackBar.open(
+        'Member deletion is not yet implemented on the server.',
+        'Close',
+        { duration: 5000 }
+      );
+    });
+  }
+
   chargeBalance(member: MemberResponse): void {
-    // TODO: Implement charge balance dialog
-    console.log('Charge balance for:', member);
+    this.router.navigate(['/members/edit', member.memberId]);
+    this.snackBar.open(
+      'Edit the member to update balance',
+      'Close',
+      { duration: 3000 }
+    );
   }
 
   activateMember(member: MemberResponse): void {
     const gid = this.authService.getUser()?.gid || 1;
     // TODO: Implement activate member dialog
-    console.log('Activate member:', member);
+    this.snackBar.open(
+      'Activate member functionality coming soon',
+      'Close',
+      { duration: 3000 }
+    );
   }
 
   logoffMember(member: MemberResponse): void {
     const gid = this.authService.getUser()?.gid || 1;
     // TODO: Implement force logoff
-    console.log('Force logoff:', member);
+    this.snackBar.open(
+      'Force logoff functionality coming soon',
+      'Close',
+      { duration: 3000 }
+    );
   }
 
   getBalanceColor(member: MemberResponse): 'primary' | 'accent' | 'warn' {

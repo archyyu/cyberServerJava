@@ -1,14 +1,20 @@
 package com.cybercafe.controller;
 
 import com.cybercafe.model.Area;
+import com.cybercafe.model.MemberType;
 import com.cybercafe.model.Online;
+import com.cybercafe.model.WeekPrice;
 import com.cybercafe.model.exception.SurfException;
 import com.cybercafe.model.dto.request.*;
 import com.cybercafe.model.dto.response.MemberResponse;
+import com.cybercafe.model.dto.response.MemberTypeResponse;
 import com.cybercafe.model.dto.response.OnlineUserResponse;
 import com.cybercafe.model.dto.response.UserInfoResponse;
+import com.cybercafe.model.dto.response.WeekPriceResponse;
 import com.cybercafe.service.MachineService;
+import com.cybercafe.service.MemberTypeService;
 import com.cybercafe.service.SurfLogicService;
+import com.cybercafe.service.WeekPriceService;
 import lombok.RequiredArgsConstructor;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
@@ -30,42 +36,11 @@ public class CashierController extends BaseController {
 
     private final SurfLogicService surfLogicService;
     private final MachineService machineService;
+    private final MemberTypeService memberTypeService;
+    private final WeekPriceService weekPriceService;
     private static final Logger logger = LoggerFactory.getLogger(CashierController.class);
 
-    @PostMapping("/members/activate")
-    public ResponseEntity<Online> activateMember(@RequestBody ActiveUserRequest request) throws Exception {
-        Online online = surfLogicService.activateUser(
-            request.gid(), request.memberId(), request.areaId(),
-            request.machineName(), request.durationId(), request.periodId());
-        return ResponseEntity.ok(online);
-    }
 
-    @PostMapping("/members/login")
-    public ResponseEntity<Online> loginMember(@RequestBody PcLoginRequest request) throws Exception {
-        Online online = surfLogicService.memberLoginMachine(
-            request.gid(), request.memberId(), request.pcName(), request.password());
-        return ResponseEntity.ok(online);
-    }
-
-    @PostMapping("/members/{memberId}/logoff")
-    public ResponseEntity<Void> logoffMember(
-            @PathVariable Long memberId,
-            @RequestBody LogoffRequest request) {
-        surfLogicService.logOffUser(
-            request.gid(), memberId, request.isFromCashier(), request.force(), request.isNoteClient());
-        return ResponseEntity.ok().build();
-    }
-
-    @GetMapping("/online-users")
-    public ResponseEntity<List<OnlineUserResponse>> listOnlineUsers() {
-        return ResponseEntity.ok(surfLogicService.queryOnlineUserList());
-    }
-
-    @PostMapping("/online-users/stop-cost")
-    public ResponseEntity<Void> stopAllCost() {
-        surfLogicService.stopAllUserCost();
-        return ResponseEntity.ok().build();
-    }
 
     @GetMapping("/members/{memberId}")
     public ResponseEntity<UserInfoResponse> getMember(@PathVariable Long memberId) {
@@ -106,7 +81,7 @@ public class CashierController extends BaseController {
 
     @PostMapping("/members")
     public ResponseEntity<MemberResponse> addMember(@RequestBody Map<String, Object> data) {
-        return ResponseEntity.ok(surfLogicService.addUser(data));
+        return ResponseEntity.ok(surfLogicService.addMember(data));
     }
 
     @PutMapping("/members/{memberId}")
@@ -179,6 +154,38 @@ public class CashierController extends BaseController {
         return ResponseEntity.ok(machineService.loadMachines(gid));
     }
 
+    @GetMapping("/machines/all")
+    public ResponseEntity<List<com.cybercafe.model.Machine>> listAllMachines(@RequestParam @Min(1) Long gid) {
+        return ResponseEntity.ok(machineService.loadAllMachines(gid));
+    }
+
+    @PostMapping("/machines")
+    public ResponseEntity<com.cybercafe.model.Machine> createMachine(
+            @RequestParam @Min(1) Long gid,
+            @Valid @RequestBody MachineRequest request) throws SurfException {
+        com.cybercafe.model.Machine machine = machineService.createMachine(
+            gid, request.machineName(), request.areaId(), request.mac(), request.ip(), request.ipMask());
+        return ResponseEntity.status(HttpStatus.CREATED).body(machine);
+    }
+
+    @PutMapping("/machines/{machineID}")
+    public ResponseEntity<com.cybercafe.model.Machine> updateMachine(
+            @PathVariable @Min(1) Long machineID,
+            @RequestParam @Min(1) Long gid,
+            @Valid @RequestBody MachineRequest request) throws SurfException {
+        com.cybercafe.model.Machine machine = machineService.updateMachine(
+            gid, machineID, request.machineName(), request.areaId(), request.mac(), request.ip(), request.ipMask());
+        return ResponseEntity.ok(machine);
+    }
+
+    @DeleteMapping("/machines/{machineID}")
+    public ResponseEntity<Void> deleteMachine(
+            @PathVariable @Min(1) Long machineID,
+            @RequestParam @Min(1) Long gid) throws SurfException {
+        machineService.deleteMachine(gid, machineID);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/areas")
     public ResponseEntity<List<Area>> listAreas(@RequestParam @Min(1) Long gid) {
         return ResponseEntity.ok(machineService.loadAreas(gid));
@@ -205,6 +212,152 @@ public class CashierController extends BaseController {
             @PathVariable @Min(1) Long areaId,
             @RequestParam @Min(1) Long gid) throws SurfException {
         machineService.deleteArea(gid, areaId);
+        return ResponseEntity.noContent().build();
+    }
+
+    // Member Type Management
+
+    @GetMapping("/member-types")
+    public ResponseEntity<List<MemberTypeResponse>> listMemberTypes(@RequestParam @Min(1) Long gid) {
+        return ResponseEntity.ok(
+            memberTypeService.loadMemberTypes(gid).stream()
+                .map(mt -> MemberTypeResponse.builder()
+                    .typeId(mt.getTypeId())
+                    .typeName(mt.getTypeName())
+                    .discount(mt.getDiscount())
+                    .gid(mt.getGid())
+                    .build())
+                .toList()
+        );
+    }
+
+    @PostMapping("/member-types")
+    public ResponseEntity<MemberTypeResponse> createMemberType(
+            @RequestParam @Min(1) Long gid,
+            @Valid @RequestBody MemberTypeRequest request) throws SurfException {
+        MemberType memberType = memberTypeService.createMemberType(gid, request.typeName(), request.discount());
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+            MemberTypeResponse.builder()
+                .typeId(memberType.getTypeId())
+                .typeName(memberType.getTypeName())
+                .discount(memberType.getDiscount())
+                .gid(memberType.getGid())
+                .build()
+        );
+    }
+
+    @PutMapping("/member-types/{typeId}")
+    public ResponseEntity<MemberTypeResponse> updateMemberType(
+            @PathVariable @Min(1) Long typeId,
+            @RequestParam @Min(1) Long gid,
+            @Valid @RequestBody MemberTypeRequest request) throws SurfException {
+        MemberType memberType = memberTypeService.updateMemberType(gid, typeId, request.typeName(), request.discount());
+        return ResponseEntity.ok(
+            MemberTypeResponse.builder()
+                .typeId(memberType.getTypeId())
+                .typeName(memberType.getTypeName())
+                .discount(memberType.getDiscount())
+                .gid(memberType.getGid())
+                .build()
+        );
+    }
+
+    @DeleteMapping("/member-types/{typeId}")
+    public ResponseEntity<Void> deleteMemberType(
+            @PathVariable @Min(1) Long typeId,
+            @RequestParam @Min(1) Long gid) throws SurfException {
+        memberTypeService.deleteMemberType(gid, typeId);
+        return ResponseEntity.noContent().build();
+    }
+
+    // Week Price Management
+
+    @GetMapping("/week-prices")
+    public ResponseEntity<List<WeekPriceResponse>> listWeekPrices(@RequestParam @Min(1) Long gid) {
+        return ResponseEntity.ok(
+            weekPriceService.loadWeekPrices(gid).stream()
+                .map(wp -> WeekPriceResponse.builder()
+                    .ruleId(wp.getRuleId())
+                    .areaId(wp.getAreaId())
+                    .memberType(wp.getMemberType())
+                    .ignoreTime(wp.getIgnoreTime())
+                    .startPrice(wp.getStartPrice())
+                    .minCostPrice(wp.getMinCostPrice())
+                    .price(wp.getPrice())
+                    .gid(wp.getGid())
+                    .build())
+                .toList()
+        );
+    }
+
+    @GetMapping("/week-prices/by-area")
+    public ResponseEntity<List<WeekPriceResponse>> listWeekPricesByArea(
+            @RequestParam @Min(1) Long gid,
+            @RequestParam @Min(1) Long areaId) {
+        return ResponseEntity.ok(
+            weekPriceService.loadWeekPricesByArea(gid, areaId).stream()
+                .map(wp -> WeekPriceResponse.builder()
+                    .ruleId(wp.getRuleId())
+                    .areaId(wp.getAreaId())
+                    .memberType(wp.getMemberType())
+                    .ignoreTime(wp.getIgnoreTime())
+                    .startPrice(wp.getStartPrice())
+                    .minCostPrice(wp.getMinCostPrice())
+                    .price(wp.getPrice())
+                    .gid(wp.getGid())
+                    .build())
+                .toList()
+        );
+    }
+
+    @PostMapping("/week-prices")
+    public ResponseEntity<WeekPriceResponse> createWeekPrice(
+            @RequestParam @Min(1) Long gid,
+            @Valid @RequestBody WeekPriceRequest request) throws SurfException {
+        WeekPrice weekPrice = weekPriceService.createWeekPrice(
+            gid, request.areaId(), request.memberType(), request.ignoreTime(),
+            request.startPrice(), request.minCostPrice(), request.price());
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+            WeekPriceResponse.builder()
+                .ruleId(weekPrice.getRuleId())
+                .areaId(weekPrice.getAreaId())
+                .memberType(weekPrice.getMemberType())
+                .ignoreTime(weekPrice.getIgnoreTime())
+                .startPrice(weekPrice.getStartPrice())
+                .minCostPrice(weekPrice.getMinCostPrice())
+                .price(weekPrice.getPrice())
+                .gid(weekPrice.getGid())
+                .build()
+        );
+    }
+
+    @PutMapping("/week-prices/{ruleId}")
+    public ResponseEntity<WeekPriceResponse> updateWeekPrice(
+            @PathVariable @Min(1) Long ruleId,
+            @RequestParam @Min(1) Long gid,
+            @Valid @RequestBody WeekPriceRequest request) throws SurfException {
+        WeekPrice weekPrice = weekPriceService.updateWeekPrice(
+            gid, ruleId, request.areaId(), request.memberType(), request.ignoreTime(),
+            request.startPrice(), request.minCostPrice(), request.price());
+        return ResponseEntity.ok(
+            WeekPriceResponse.builder()
+                .ruleId(weekPrice.getRuleId())
+                .areaId(weekPrice.getAreaId())
+                .memberType(weekPrice.getMemberType())
+                .ignoreTime(weekPrice.getIgnoreTime())
+                .startPrice(weekPrice.getStartPrice())
+                .minCostPrice(weekPrice.getMinCostPrice())
+                .price(weekPrice.getPrice())
+                .gid(weekPrice.getGid())
+                .build()
+        );
+    }
+
+    @DeleteMapping("/week-prices/{ruleId}")
+    public ResponseEntity<Void> deleteWeekPrice(
+            @PathVariable @Min(1) Long ruleId,
+            @RequestParam @Min(1) Long gid) throws SurfException {
+        weekPriceService.deleteWeekPrice(gid, ruleId);
         return ResponseEntity.noContent().build();
     }
 }

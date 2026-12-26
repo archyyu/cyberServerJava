@@ -26,6 +26,14 @@ export const routes: Routes = [
         loadChildren: () => import('./features/members/members.routes').then(m => m.membersRoutes),
       },
       {
+        path: 'member-types',
+        loadChildren: () => import('./features/member-types/member-types.routes').then(m => m.memberTypesRoutes),
+      },
+      {
+        path: 'week-prices',
+        loadChildren: () => import('./features/week-prices/week-prices.routes').then(m => m.weekPricesRoutes),
+      },
+      {
         path: 'machines',
         loadChildren: () => import('./features/machines/machines.routes').then(m => m.machinesRoutes),
       },
