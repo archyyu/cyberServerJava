@@ -13,7 +13,6 @@ import com.cybercafe.model.dto.request.ActiveUserRequest;
 import com.cybercafe.model.dto.request.LogoffRequest;
 import com.cybercafe.model.dto.request.PcLoginRequest;
 import com.cybercafe.model.dto.response.OnlineUserResponse;
-import com.cybercafe.service.RateService;
 import com.cybercafe.service.SurfLogicService;
 
 import java.util.List;
@@ -25,7 +24,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class CasherRateController {
     
-    private SurfLogicService surfLogicService;
+    private final SurfLogicService surfLogicService;
 
     @PostMapping("/members/activate")
     public ResponseEntity<Online> activateMember(@RequestBody ActiveUserRequest request) throws Exception {

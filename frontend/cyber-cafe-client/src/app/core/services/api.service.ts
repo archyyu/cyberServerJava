@@ -33,11 +33,11 @@ export class ApiService {
 
   // Online Users
   getOnlineUsers(): Observable<any> {
-    return this.http.get(`${API_BASE_URL}/cashier/online-users`, { headers: this.getHeaders() });
+    return this.http.get(`${API_BASE_URL}/rate/online-users`, { headers: this.getHeaders() });
   }
 
   stopAllCost(): Observable<any> {
-    return this.http.post(`${API_BASE_URL}/cashier/online-users/stop-cost`, {}, { headers: this.getHeaders() });
+    return this.http.post(`${API_BASE_URL}/rate/online-users/stop-cost`, {}, { headers: this.getHeaders() });
   }
 
   logoffUser(gid: number, memberId: number, isFromCashier: boolean = true, force: boolean = false, isNoteClient: boolean = false): Observable<any> {
@@ -48,9 +48,9 @@ export class ApiService {
 
   // Members
   getMembers(query?: string): Observable<any> {
-    const params = new HttpParams();
+    let params = new HttpParams();
     if (query) {
-      params.set('query', query);
+      params = params.set('query', query);
     }
     return this.http.get(`${API_BASE_URL}/cashier/members`, { 
       headers: this.getHeaders(),
@@ -104,7 +104,7 @@ export class ApiService {
   }
 
   activateMember(request: any): Observable<any> {
-    return this.http.post(`${API_BASE_URL}/cashier/members/activate`, request, { headers: this.getHeaders() });
+    return this.http.post(`${API_BASE_URL}/rate/members/activate`, request, { headers: this.getHeaders() });
   }
 
   changeMemberPc(memberId: number, pcName: string, areaId: number): Observable<any> {

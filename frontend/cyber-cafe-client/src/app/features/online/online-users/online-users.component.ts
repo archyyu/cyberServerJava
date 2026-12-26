@@ -12,6 +12,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ConfirmationDialogComponent } from '../../../shared/components/confirmation-dialog/confirmation-dialog.component';
+import { ActivateMemberDialogComponent } from '../../../shared/components/activate-member-dialog/activate-member-dialog.component';
 import { OnlineUserResponse } from '../../../core/models/online.model';
 
 @Component({
@@ -34,6 +35,10 @@ import { OnlineUserResponse } from '../../../core/models/online.model';
       <div class="header">
         <h1>Online Users</h1>
         <div class="actions">
+          <button mat-raised-button color="accent" (click)="openActivateDialog()" [disabled]="loading()">
+            <mat-icon>person_add</mat-icon>
+            Active
+          </button>
           <button mat-raised-button color="warn" (click)="stopAllCost()" [disabled]="loading()">
             <mat-icon>stop</mat-icon>
             Stop All Cost
@@ -215,6 +220,21 @@ export class OnlineUsersComponent implements OnInit {
   loading = signal<boolean>(true);
   onlineUsers = signal<OnlineUserResponse[]>([]);
   displayedColumns: string[] = ['memberId', 'account', 'memberName', 'machineName', 'areaName', 'onlineStartTime', 'balance', 'cost', 'actions'];
+
+  openActivateDialog(): void {
+    const dialogRef = this.dialog.open(ActivateMemberDialogComponent, {
+      width: '500px',
+      maxWidth: '90vw',
+      disableClose: false,
+      data: {}
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result?.success) {
+        this.loadOnlineUsers();
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.loadOnlineUsers();

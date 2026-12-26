@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
@@ -13,10 +13,10 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
-import { HttpErrorResponse } from '@angular/common/http';
+import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
-import { MemberResponse, Member } from '../../../core/models/member.model';
+import { MemberResponse } from '../../../core/models/member.model';
 import { ConfirmationDialogComponent } from '../../../shared/components/confirmation-dialog/confirmation-dialog.component';
 
 @Component({
@@ -41,11 +41,13 @@ import { ConfirmationDialogComponent } from '../../../shared/components/confirma
       <div class="header">
         <h1>Members</h1>
         <div class="actions">
-          <mat-form-field appearance="outline" class="search-field">
-            <mat-label>Search</mat-label>
-            <input matInput formControlName="search" placeholder="Search members..." (input)="onSearch()">
-            <mat-icon matSuffix>search</mat-icon>
-          </mat-form-field>
+          <form [formGroup]="searchForm">
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Search</mat-label>
+              <input matInput formControlName="search" placeholder="Search members...">
+              <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+          </form>
           <button mat-raised-button color="primary" [routerLink]="['/members/add']">
             <mat-icon>add</mat-icon>
             Add Member
@@ -223,7 +225,7 @@ import { ConfirmationDialogComponent } from '../../../shared/components/confirma
     }
   `]
 })
-export class MemberListComponent implements OnInit {
+export class MemberListComponent implements OnInit, OnDestroy {
   private api = inject(ApiService);
   private fb = inject(FormBuilder);
   private router = inject(Router);
@@ -231,6 +233,7 @@ export class MemberListComponent implements OnInit {
   private authService = inject(AuthService);
   private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
+  private destroy$ = new Subject<void>();
 
   loading = signal<boolean>(true);
   members = signal<MemberResponse[]>([]);
@@ -246,6 +249,20 @@ export class MemberListComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadMembers();
+    
+    // Setup search with debounce
+    this.searchForm.get('search')?.valueChanges.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      takeUntil(this.destroy$)
+    ).subscribe((query: string) => {
+      this.loadMembers(query);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   loadMembers(query?: string): void {
@@ -255,16 +272,12 @@ export class MemberListComponent implements OnInit {
         this.members.set(members);
         this.loading.set(false);
       },
-      error: () => {
+      error: (err) => {
+        console.error('Failed to load members:', err);
         this.members.set([]);
         this.loading.set(false);
       }
     });
-  }
-
-  onSearch(): void {
-    const query = this.searchForm.get('search')?.value;
-    this.loadMembers(query);
   }
 
   editMember(member: MemberResponse): void {
