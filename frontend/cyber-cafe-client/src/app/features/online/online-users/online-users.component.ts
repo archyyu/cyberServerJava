@@ -83,19 +83,24 @@ import { OnlineUserResponse } from '../../../core/models/online.model';
                 <th mat-header-cell *matHeaderCellDef>Start Time</th>
                 <td mat-cell *matCellDef="let user">{{ formatDate(user.onlineStartTime) }}</td>
               </ng-container>
-              
+
+              <ng-container matColumnDef="nextCostTimestamp">
+                <th mat-header-cell *matHeaderCellDef>Next Cost Time</th>
+                <td mat-cell *matCellDef="let user">{{ formatDate(user.nextCostTimestamp) }}</td>
+              </ng-container>
+
               <ng-container matColumnDef="balance">
                 <th mat-header-cell *matHeaderCellDef>Balance</th>
                 <td mat-cell *matCellDef="let user">
                   <mat-chip class="balance-chip" [color]="getBalanceColor(user)">
-                    {{ user.baseBalance + user.awardBalance + user.cashBalance | currency:'RMB ' }}
+                    {{ (user.baseBalance + user.awardBalance + user.cashBalance)/100 | currency:'RMB ' }}
                   </mat-chip>
                 </td>
               </ng-container>
               
               <ng-container matColumnDef="cost">
                 <th mat-header-cell *matHeaderCellDef>Cost So Far</th>
-                <td mat-cell *matCellDef="let user">{{ user.allHadCost | currency:'RMB ' }}</td>
+                <td mat-cell *matCellDef="let user">{{ user.allHadCost/100 | currency:'RMB ' }}</td>
               </ng-container>
               
               <ng-container matColumnDef="actions">
@@ -219,7 +224,7 @@ export class OnlineUsersComponent implements OnInit {
 
   loading = signal<boolean>(true);
   onlineUsers = signal<OnlineUserResponse[]>([]);
-  displayedColumns: string[] = ['memberId', 'account', 'memberName', 'machineName', 'areaName', 'onlineStartTime', 'balance', 'cost', 'actions'];
+  displayedColumns: string[] = ['memberId', 'account', 'memberName', 'machineName', 'areaName', 'onlineStartTime', 'nextCostTimestamp', 'balance', 'cost', 'actions'];
 
   openActivateDialog(): void {
     const dialogRef = this.dialog.open(ActivateMemberDialogComponent, {

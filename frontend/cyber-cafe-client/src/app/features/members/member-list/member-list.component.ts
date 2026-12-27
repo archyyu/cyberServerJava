@@ -83,7 +83,7 @@ import { ConfirmationDialogComponent } from '../../../shared/components/confirma
                 <th mat-header-cell *matHeaderCellDef>Balance</th>
                 <td mat-cell *matCellDef="let member">
                   <mat-chip class="balance-chip" [color]="getBalanceColor(member)">
-                    {{ member.baseBalance + member.awardBalance + member.cashBalance | currency:'RMB ' }}
+                    {{ (member.baseBalance + member.awardBalance + member.cashBalance)/100 | currency:'RMB ' }}
                   </mat-chip>
                 </td>
               </ng-container>

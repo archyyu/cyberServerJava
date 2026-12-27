@@ -15,6 +15,7 @@ public class OnlineUserResponse {
     private String areaName;
     private LocalDateTime onlineStartTime;
     private LocalDateTime lastCostTimestamp;
+    private LocalDateTime nextCostTimestamp;
     private Integer allHadCost;
     private Integer baseBalance;
     private Integer awardBalance;

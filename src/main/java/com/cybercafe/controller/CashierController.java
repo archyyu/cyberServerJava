@@ -38,9 +38,8 @@ public class CashierController extends BaseController {
     private final MachineService machineService;
     private final MemberTypeService memberTypeService;
     private final WeekPriceService weekPriceService;
+
     private static final Logger logger = LoggerFactory.getLogger(CashierController.class);
-
-
 
     @GetMapping("/members/{memberId}")
     public ResponseEntity<UserInfoResponse> getMember(@PathVariable Long memberId) {

@@ -5,6 +5,7 @@ export interface OnlineUser {
   machineName: string;
   areaName: string;
   onlineStartTime: string;
+  nextCostTimestamp: string;
   lastCostTimestamp: string;
   allHadCost: number;
   baseBalance: number;
@@ -22,6 +23,7 @@ export interface OnlineUserResponse {
   machineName: string;
   areaName: string;
   onlineStartTime: string;
+  nextCostTimestamp: string;
   lastCostTimestamp: string;
   allHadCost: number;
   baseBalance: number;
