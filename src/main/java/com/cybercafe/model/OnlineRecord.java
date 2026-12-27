@@ -21,6 +21,7 @@ public class OnlineRecord {
     private Integer ruleID;
     private String areaName;
     private Integer tariffType;
+    private LocalDateTime onlineActiveTime;
     private LocalDateTime onlineStartTime;
     private LocalDateTime offLineTime;
     private Integer internetTime;

@@ -2,6 +2,7 @@ package com.cybercafe.model;
 
 import lombok.Data;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -20,6 +21,7 @@ public class WeekPrice {
     private Long ignoreTime;
     private Float startPrice;
     private Integer minCostPrice;
+    @Column(length = 500)
     private String price;
     private Long gid;
 }

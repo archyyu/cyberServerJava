@@ -41,7 +41,7 @@ export class ApiService {
   }
 
   logoffUser(gid: number, memberId: number, isFromCashier: boolean = true, force: boolean = false, isNoteClient: boolean = false): Observable<any> {
-    return this.http.post(`${API_BASE_URL}/cashier/members/${memberId}/logoff`, 
+    return this.http.post(`${API_BASE_URL}/rate/members/${memberId}/logoff`, 
       { gid, memberId, isFromCashier, force, isNoteClient }, 
       { headers: this.getHeaders() });
   }

@@ -64,7 +64,23 @@ public class SurfLogicService {
             throw new SurfException("only active once");
         }
 
-        online = Online.builder().gid(gid).memberId(memberId).onlineActiveTime(this.timeService.nowLocalDateTime())    
+        online = Online.builder().
+                    gid(gid).
+                    memberId(memberId).
+                    areaId(areaId).
+                    allCostBase(0).
+                    allCostAward(0).
+                    allCostCash(0).
+                    discount(0).
+
+                    allHadCost(0).
+                    ignoreTime(0).
+                    startPrice(0).
+                    hourPrice(0).
+                    wholeTimestamp(0).
+                    startCost(0.1f).
+
+                    onlineActiveTime(this.timeService.nowLocalDateTime())    
                 .build();
         
         if (durationId != null) {
@@ -74,7 +90,7 @@ public class SurfLogicService {
             PeriodPrice periodPrice = this.rateService.findPeriodItem(periodId).orElseThrow(() -> new SurfException("not"));
             return this.activateMember(member, online, periodPrice);
         } else {
-            return this.activateMember(member, online);
+            return this.activateMember(member, online, areaId, machineName);
         }
 
     }
@@ -109,20 +125,29 @@ public class SurfLogicService {
         return online.getMachineId() != null;
     }
 
-    private Online activateMember(Member member, Online online) {
+    private Online activateMember(Member member, Online online, Long areaId, String machineName) throws SurfException {
         online.setRuleType(OnlineType.WEEK.typeId());
+        online.setAreaId(areaId);
+
         this.onlineRepository.save(online);
+
+        if (machineName != null) {
+            Netbar netbar = this.netbarRepository.findById(member.getGid()).orElseThrow(() -> new SurfException("netbar is not existed"));
+            Machine machine = this.getMachine(netbar.getGid(), machineName);
+            return this.memberLoginByWeek(netbar, member, online, machine);
+        }
+
         return online;
     }
 
-    private Online activateMember(Member member, Online online, PeriodPrice periodPrice) {
+    private Online activateMember(Member member, Online online, PeriodPrice periodPrice) throws SurfException {
         online.setRuleType(OnlineType.PERIOD.typeId());
         online.setRuleId(periodPrice.getRuleId());
         this.onlineRepository.save(online);
         return online;
     }
 
-    private Online activateMember(Member member, Online online, DurationPrice durationPrice) {
+    private Online activateMember(Member member, Online online, DurationPrice durationPrice) throws SurfException {
         online.setRuleType(OnlineType.DURATION.typeId());
         online.setRuleId(durationPrice.getRuleId());
         this.onlineRepository.save(online);
@@ -141,8 +166,6 @@ public class SurfLogicService {
 
         this.updateOnlineMachine(online, machine);
         this.costByWeek(netbar, online, member, weekPrice, this.timeService.now());
-
-
 
         return online;
     }
@@ -243,6 +266,7 @@ public class SurfLogicService {
         record.setRuleID(online.getRuleId() != null ? online.getRuleId().intValue() : 0);
         record.setAreaName(online.getAreaName());
         record.setTariffType(online.getTariffType());
+        record.setOnlineActiveTime(online.getOnlineActiveTime());
         record.setOnlineStartTime(online.getOnlineStartTime());
         record.setOffLineTime(this.timeService.nowLocalDateTime());
         record.setInternetTime(online.getInternetTime());
@@ -284,7 +308,7 @@ public class SurfLogicService {
             this.memberRepository.save(member);
         }
         
-        log.info("User logged off successfully: memberId={}", memberId);
+        log.info("User logged off successfully: record:" + record.toString());
     }
 
     @Transactional
@@ -718,7 +742,7 @@ public class SurfLogicService {
         String[] prices = priceStr.split(",");
         
         try {
-            return Integer.parseInt(prices[weekDayIndex * 24 + hour]);
+            return Integer.parseInt(prices[weekDayIndex * 24 + hour]) * 100;
         } catch (NumberFormatException e) {
             log.warn("Invalid price format for hour {}: {}", hour, prices[weekDayIndex * 24 + hour]);
         }
@@ -747,22 +771,24 @@ public class SurfLogicService {
             // firstly should check the ignore time, in that case, cost 0 and online time lasts the ignore time
             online.setIgnoreTime(weekPrice.getIgnoreTime().intValue());
             cost = 0;
-            lastSeconds = online.getIgnoreTime();
+            // ignore time is in minutes, so should time 60
+            lastSeconds = online.getIgnoreTime() * 60;
         } else {
 
             // if has processed the ignore time or the ignore time is 0, calculate how much should charge the user
             if (online.getStartCost().intValue() < weekPrice.getStartPrice()) {
                 online.setStartCost(weekPrice.getStartPrice());
-                cost = online.getStartPrice();
+                // start price is yuan/euro, so cost is in cents
+                cost = online.getStartPrice() * 100;
             } else {
-                cost = Math.min(member.balance(), weekPrice.getMinCostPrice());
+                cost = Math.min(member.balance() * 100, weekPrice.getMinCostPrice() * 100);
             }
 
             // Hourly price based on current timestamp
             int hourPrice = this.getHourPrice(weekPrice, timestamp);
             if (hourPrice <= 0) {
                 log.warn("HourPrice resolved to 0 for user {} – skipping", member.getMemberId());
-                lastSeconds = weekPrice.getIgnoreTime().intValue();
+                lastSeconds = weekPrice.getIgnoreTime().intValue() * 60;
             } else {
                 lastSeconds = this.calculateOnlineTimeByCost(hourPrice, cost);
             }
@@ -936,6 +962,8 @@ public class SurfLogicService {
         online.setRuleId(durationPrice.getRuleId());
         this.deductMember(netbar, online, member, cost, lastSeconds, timestamp);
 
+        log.info("cost by duration: duration:" + online.toString());
+
     }
 
     public void costByWeek(Netbar netbar, Online online, Member member, WeekPrice weekPrice, long timestamp) {
@@ -955,6 +983,9 @@ public class SurfLogicService {
         
         online.setRuleType(OnlineType.WEEK.typeId());
         online.setRuleId(weekPrice.getRuleId());
+
+        log.info("cost by week: week:" + online.toString());
+
         this.deductMember(netbar, online, member, cost, lastSeconds, timestamp);
 
     }

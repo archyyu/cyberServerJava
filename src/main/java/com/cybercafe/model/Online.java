@@ -1,6 +1,8 @@
 package com.cybercafe.model;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -18,6 +20,7 @@ import java.time.LocalDateTime;
 @Table(name = "netbar_online")
 public class Online {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long onlineId;
     private Long memberId;
     private Long machineId;

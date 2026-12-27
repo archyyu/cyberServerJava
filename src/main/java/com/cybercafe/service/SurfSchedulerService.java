@@ -63,7 +63,7 @@ public class SurfSchedulerService {
             onlineList.stream().map(Online::getMemberId).toList()
         ).stream().collect(Collectors.toMap(Member::getMemberId, item -> item, (a, b) -> a));
 
-        long timestamp = System.currentTimeMillis();
+        long timestamp = System.currentTimeMillis() / 1000;
 
         for (Online online : onlineList) {
             Member member = memberMap.get(online.getMemberId());
