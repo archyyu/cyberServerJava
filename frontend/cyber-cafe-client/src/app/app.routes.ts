@@ -34,6 +34,10 @@ export const routes: Routes = [
         loadChildren: () => import('./features/week-prices/week-prices.routes').then(m => m.weekPricesRoutes),
       },
       {
+        path: 'period-prices',
+        loadChildren: () => import('./features/period-prices/period-prices.routes').then(m => m.periodPricesRoutes),
+      },
+      {
         path: 'machines',
         loadChildren: () => import('./features/machines/machines.routes').then(m => m.machinesRoutes),
       },

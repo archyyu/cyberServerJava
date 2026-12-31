@@ -185,6 +185,14 @@ public class CashierController extends BaseController {
         return ResponseEntity.noContent().build();
     }
 
+    //period Management
+    @GetMapping("/periods")
+    public ResponseEntity<List<com.cybercafe.model.Period>> listPeriods(@RequestParam @Min(1) Long gid) {
+        return ResponseEntity.ok(machineService.loadPeriods(gid));
+    }
+
+
+    // Area Management
     @GetMapping("/areas")
     public ResponseEntity<List<Area>> listAreas(@RequestParam @Min(1) Long gid) {
         return ResponseEntity.ok(machineService.loadAreas(gid));

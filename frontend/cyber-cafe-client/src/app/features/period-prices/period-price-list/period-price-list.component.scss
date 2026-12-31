@@ -1,0 +1,108 @@
+.period-price-list {
+  padding: 20px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0;
+    color: #333;
+  }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+
+    .refresh-btn {
+      min-width: auto;
+      padding: 0 8px;
+    }
+  }
+}
+
+mat-card {
+  padding: 20px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+
+  .filter-group {
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .filter-field {
+    width: 100%;
+  }
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 100%;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.empty-state, .error-state, .loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  color: #666;
+}
+
+.empty-state mat-icon,
+.error-state mat-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.hint {
+  font-size: 0.875rem;
+  color: #888;
+  margin-top: 8px;
+  text-align: center;
+}
+
+.error-state {
+  color: #f44336;
+
+  button {
+    margin-top: 16px;
+  }
+}
+
+.loading-state {
+  padding: 20px;
+}
+
+tr.deleting {
+  opacity: 0.6;
+}
+
+@media (max-width: 768px) {
+  .filters {
+    flex-direction: column;
+  }
+  
+  .filter-group {
+    width: 100%;
+  }
+}

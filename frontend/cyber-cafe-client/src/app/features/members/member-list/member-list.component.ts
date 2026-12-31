@@ -18,6 +18,7 @@ import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { MemberResponse } from '../../../core/models/member.model';
 import { ConfirmationDialogComponent } from '../../../shared/components/confirmation-dialog/confirmation-dialog.component';
+import { ChargeMemberDialogComponent, ChargeMemberData } from '../../../shared/components/charge-member-dialog/charge-member-dialog.component';
 
 @Component({
   selector: 'app-member-list',
@@ -314,12 +315,27 @@ export class MemberListComponent implements OnInit, OnDestroy {
   }
 
   chargeBalance(member: MemberResponse): void {
-    this.router.navigate(['/members/edit', member.memberId]);
-    this.snackBar.open(
-      'Edit the member to update balance',
-      'Close',
-      { duration: 3000 }
-    );
+    const dialogData: ChargeMemberData = {
+      memberId: member.memberId,
+      memberName: member.memberName,
+      account: member.account,
+      baseBalance: member.baseBalance,
+      awardBalance: member.awardBalance,
+      cashBalance: member.cashBalance
+    };
+
+    const dialogRef = this.dialog.open(ChargeMemberDialogComponent, {
+      width: '500px',
+      maxWidth: '95vw',
+      data: dialogData
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result?.success) {
+        // Refresh the member list to show updated balances
+        this.loadMembers(this.searchForm.get('search')?.value);
+      }
+    });
   }
 
   activateMember(member: MemberResponse): void {

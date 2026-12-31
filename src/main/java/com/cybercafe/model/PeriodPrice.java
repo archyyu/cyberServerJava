@@ -6,6 +6,8 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -14,8 +16,10 @@ import jakarta.persistence.Table;
 @Table(name = "netbar_periodprice")
 public class PeriodPrice {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long ruleId;
     private Long areaId;
+    private Long gid;
     private Long memberType;
     private Float startTime;
     private Float endTime;

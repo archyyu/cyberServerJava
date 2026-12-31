@@ -4,11 +4,16 @@ import org.springframework.data.domain.Example;
 import org.springframework.stereotype.Service;
 
 import com.cybercafe.model.Area;
+import com.cybercafe.model.DurationPrice;
 import com.cybercafe.model.Machine;
+import com.cybercafe.model.PeriodPrice;
 import com.cybercafe.model.exception.SurfException;
 import com.cybercafe.repository.AreaRepository;
+import com.cybercafe.repository.DurationPriceRepository;
 import com.cybercafe.repository.MachineRepository;
 import com.cybercafe.repository.OnlineRepository;
+import com.cybercafe.repository.PeriodPriceRepository;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,12 +31,38 @@ public class MachineService {
 
     private final OnlineRepository onlineRepository;
 
+    private final PeriodPriceRepository periodPriceRepository;
+
+    private final DurationPriceRepository durationPriceRepository;
+
     public List<Machine> loadMachines(long gid) {
         return this.machineRepository.findByStateAndGid(1, gid);
     }
 
     public List<Area> loadAreas(long gid) {
         return this.areaRepository.findByGidOrderByAreaNameAsc(gid);
+    }
+
+    public List<PeriodPrice> loadPeriodPrices(long gid) {
+        return this.periodPriceRepository.findByGidOrderByPeriodAsc(gid);
+    }
+
+    public Optional<PeriodPrice> getPeriodPrice(long gid, long period) {
+        PeriodPrice periodPrice = new PeriodPrice();
+        periodPrice.setGid(gid);
+        periodPrice.setRuleId(period);
+        return this.periodPriceRepository.findOne(Example.of(periodPrice));
+    }
+
+    public Optional<DurationPrice> getDurationPrice(long gid, long ruleId) {
+        DurationPrice durationPrice = new DurationPrice();
+        durationPrice.setGid(gid);
+        durationPrice.setRuleId(ruleId);
+        return this.durationPriceRepository.findOne(Example.of(durationPrice));
+    }
+
+    public List<DurationPrice> loadDurationPrices(long gid) {
+        return this.durationPriceRepository.findByGidOrderByDurationAsc(gid);
     }
 
     @Transactional

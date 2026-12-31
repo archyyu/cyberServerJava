@@ -1,0 +1,51 @@
+.time-range-group {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  .time-field {
+    flex: 1;
+  }
+}
+
+.form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background-color: rgba(33, 150, 243, 0.08);
+  border-radius: 4px;
+  font-size: 0.9rem;
+  margin-top: 8px;
+
+  mat-icon {
+    flex-shrink: 0;
+  }
+}
+
+.error-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  color: #f44336;
+  margin-top: 16px;
+  background-color: rgba(244, 67, 54, 0.08);
+  border-radius: 4px;
+}
+
+@media (max-width: 480px) {
+  .time-range-group {
+    flex-direction: column;
+  }
+}

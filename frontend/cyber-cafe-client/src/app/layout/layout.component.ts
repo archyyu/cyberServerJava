@@ -51,6 +51,10 @@ import { AuthService } from '../core/services/auth.service';
             <mat-icon>attach_money</mat-icon>
             <span>Week Prices</span>
           </a>
+          <a mat-list-item routerLink="/period-prices" routerLinkActive="active" (click)="closeOnMobile()">
+            <mat-icon>schedule</mat-icon>
+            <span>Period Prices</span>
+          </a>
           <a mat-list-item routerLink="/machines" routerLinkActive="active" (click)="closeOnMobile()">
             <mat-icon>computer</mat-icon>
             <span>Machines</span>

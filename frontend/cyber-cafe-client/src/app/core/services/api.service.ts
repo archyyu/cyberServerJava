@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { Area, AreaRequest, Machine } from '../models/machine.model';
 import { MemberType, MemberTypeRequest, MemberTypeResponse } from '../models/member-type.model';
 import { WeekPrice, WeekPriceRequest, WeekPriceResponse } from '../models/week-price.model';
+import { PeriodPriceRequest, PeriodPriceResponse } from '../models/period-price.model';
 
 const API_BASE_URL = 'http://localhost:18000/api/v1';
 
@@ -290,6 +291,35 @@ export class ApiService {
 
   deleteWeekPrice(gid: number, ruleId: number): Observable<void> {
     return this.http.delete<void>(`${API_BASE_URL}/cashier/week-prices/${ruleId}`, {
+      headers: this.getHeaders(),
+      params: { gid }
+    });
+  }
+
+  // Period Prices
+  getPeriodPrices(gid: number): Observable<PeriodPriceResponse[]> {
+    return this.http.get<PeriodPriceResponse[]>(`${API_BASE_URL}/cashier/period-prices`, {
+      headers: this.getHeaders(),
+      params: { gid }
+    });
+  }
+
+  createPeriodPrice(gid: number, request: PeriodPriceRequest): Observable<PeriodPriceResponse> {
+    return this.http.post<PeriodPriceResponse>(`${API_BASE_URL}/cashier/period-prices`, request, {
+      headers: this.getHeaders(),
+      params: { gid }
+    });
+  }
+
+  updatePeriodPrice(gid: number, ruleId: number, request: PeriodPriceRequest): Observable<PeriodPriceResponse> {
+    return this.http.put<PeriodPriceResponse>(`${API_BASE_URL}/cashier/period-prices/${ruleId}`, request, {
+      headers: this.getHeaders(),
+      params: { gid }
+    });
+  }
+
+  deletePeriodPrice(gid: number, ruleId: number): Observable<void> {
+    return this.http.delete<void>(`${API_BASE_URL}/cashier/period-prices/${ruleId}`, {
       headers: this.getHeaders(),
       params: { gid }
     });

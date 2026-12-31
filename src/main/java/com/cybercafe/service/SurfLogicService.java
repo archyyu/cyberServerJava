@@ -8,9 +8,11 @@ import com.cybercafe.model.Member;
 import com.cybercafe.model.Netbar;
 import com.cybercafe.model.Online;
 import com.cybercafe.model.PeriodPrice;
+import com.cybercafe.model.RechargeOrder;
 import com.cybercafe.model.WeekPrice;
 import com.cybercafe.model.exception.SurfException;
 import com.cybercafe.model.logic.CostPair;
+import com.cybercafe.model.states.OrderState;
 import com.cybercafe.model.types.OnlineType;
 import com.cybercafe.model.OnlineRecord;
 import com.cybercafe.model.dto.response.MemberResponse;
@@ -21,6 +23,7 @@ import com.cybercafe.repository.MemberRepository;
 import com.cybercafe.repository.NetbarRepository;
 import com.cybercafe.repository.OnlineRecordRepository;
 import com.cybercafe.repository.OnlineRepository;
+import com.cybercafe.repository.RechargeOrderRepository;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -47,6 +50,7 @@ public class SurfLogicService {
     private final OnlineRecordRepository onlineRecordRepository;
     private final BillingRepository billingRepository;
     private final NetbarRepository netbarRepository;
+    private final RechargeOrderRepository rechargeOrderRepository;
 
     private final MemberService memberService;
     private final MachineService machineService;
@@ -576,13 +580,28 @@ public class SurfLogicService {
         Integer awardAmount = (Integer) map.getOrDefault("awardBalance", 0);
         Integer cashAmount = (Integer) map.getOrDefault("cashBalance", 0);
         
-        member.setBaseBalance(member.getBaseBalance() + baseAmount);
-        member.setAwardBalance(member.getAwardBalance() + awardAmount);
-        member.setCashBalance(member.getCashBalance() + cashAmount);
+        member.setBaseBalance(member.getBaseBalance() + baseAmount * 100);
+        member.setAwardBalance(member.getAwardBalance() + awardAmount * 100);
+        member.setCashBalance(member.getCashBalance() + cashAmount * 100);
         
         this.memberRepository.save(member);
+
+        RechargeOrder order = RechargeOrder.builder()
+                .gid(member.getGid().intValue())
+                .memberID(memberId)
+                .rechargeFee(baseAmount * 100)
+                .awardFee(awardAmount * 100)
+                .cashBalance(cashAmount * 100)
+                .state(OrderState.COMPLETED.getVal().byteValue())
+                .rechargeDate(this.timeService.nowLocalDateTime())
+                .lastUpdateDate(this.timeService.nowLocalDateTime())
+                .build();
+
+        this.rechargeOrderRepository.save(order);
+
         log.info("Charged member {}: base={}, award={}, cash={}", 
                 memberId, baseAmount, awardAmount, cashAmount);
+        log.info("new order created: " + order);
     }
 
     public Long getMemberId(String query) {
@@ -830,6 +849,8 @@ public class SurfLogicService {
                                     .currentCostTemp(costPair.costCash())
                                     .currentCostTimestamp(this.timestampToLocalDateTime(timestamp))
                                     .build();
+
+        log.info("new billing:" + billing.toString());
         
         this.billingRepository.save(billing);
 
@@ -883,6 +904,7 @@ public class SurfLogicService {
     //calculate how much should charge the member,
     @Transactional
     public void cost(Netbar netbar, SimpleEntry<Online, Member> entry, long timestamp) {
+        long gid = netbar.getGid();
         Online online = entry.getKey();
         Member member = entry.getValue();
         
@@ -907,23 +929,23 @@ public class SurfLogicService {
                     case 2: // PERIOD
                         PeriodPrice periodPrice = this.rateService.findPeriodItem(online.getRuleId()).orElse(null);
                         if (periodPrice != null) {
-                            this.costByPeriod(netbar, online, member, periodPrice, timestamp);
+                            // this.costByPeriod(netbar, online, member, periodPrice, timestamp);
+                            // the period should be ended, so we need to logoff the member
+                            this.logOffUser(gid, member.getMemberId(), false, true, true);
                         }
                         break;
                     case 3: // DURATION
                         DurationPrice durationPrice = this.rateService.findDurationItem(online.getRuleId()).orElse(null);
                         if (durationPrice != null) {
-                            this.costByDuration(netbar, online, member, durationPrice, timestamp);
+                            // this.costByDuration(netbar, online, member, durationPrice, timestamp);
+                            // the duration should be ended, so we need to logoff the member
+                            this.logOffUser(gid, member.getMemberId(), false, true, true);
                         }
                         break;
                     default:
                         log.debug("Unknown rule type {} for user {}", online.getRuleType(), member.getMemberId());
                 }
             }
-        } catch (SurfException e) {
-            log.error("Error calculating cost for user {}: {}", member.getMemberId(), e.getMessage());
-            // Log off user if there's an error (e.g., insufficient balance)
-            this.logOffUser(netbar.getGid(), member.getMemberId(), false, true, false);
         } catch (Exception e) {
             log.error("Unexpected error calculating cost for user {}: {}", member.getMemberId(), e.getMessage());
         }
