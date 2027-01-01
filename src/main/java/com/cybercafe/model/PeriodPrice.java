@@ -1,6 +1,10 @@
 package com.cybercafe.model;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -13,6 +17,9 @@ import jakarta.persistence.Table;
 
 @Entity
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "netbar_periodprice")
 public class PeriodPrice {
     @Id

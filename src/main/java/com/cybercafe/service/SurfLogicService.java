@@ -895,7 +895,7 @@ public class SurfLogicService {
         member.setBaseBalance(remainBase);
         member.setAwardBalance(remainAward);
 
-        this.memberRepository.save(member);
+        // this.memberRepository.save(member);
 
         return new CostPair(baseCost, awardCost, cashCost);
 

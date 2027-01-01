@@ -5,9 +5,6 @@ export interface PeriodPrice {
   startTime: number;
   endTime: number;
   price: number;
-  periodTime: number;
-  byType: number;
-  typeFlag: number;
   gid: number;
 }
 
@@ -17,9 +14,6 @@ export interface PeriodPriceRequest {
   startTime: number;
   endTime: number;
   price: number;
-  periodTime: number;
-  byType: number;
-  typeFlag: number;
 }
 
 export interface PeriodPriceResponse {
@@ -29,8 +23,5 @@ export interface PeriodPriceResponse {
   startTime: number;
   endTime: number;
   price: number;
-  periodTime: number;
-  byType: number;
-  typeFlag: number;
   gid: number;
 }

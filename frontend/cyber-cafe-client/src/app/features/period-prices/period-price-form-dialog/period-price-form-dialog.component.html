@@ -65,36 +65,6 @@
         </mat-error>
       </mat-form-field>
 
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Period Time (minutes)</mat-label>
-        <input matInput formControlName="periodTime" type="number" min="1" placeholder="30">
-        <mat-hint>Duration of each billing period in minutes</mat-hint>
-        <mat-error *ngIf="form.get('periodTime')?.hasError('required')">
-          Period time is required
-        </mat-error>
-        <mat-error *ngIf="form.get('periodTime')?.hasError('min')">
-          Period time must be at least 1
-        </mat-error>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>By Type</mat-label>
-        <input matInput formControlName="byType" type="number" min="0" placeholder="0">
-        <mat-hint>Billing type</mat-hint>
-        <mat-error *ngIf="form.get('byType')?.hasError('required')">
-          By Type is required
-        </mat-error>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Type Flag</mat-label>
-        <input matInput formControlName="typeFlag" type="number" min="0" placeholder="0">
-        <mat-hint>Type flag</mat-hint>
-        <mat-error *ngIf="form.get('typeFlag')?.hasError('required')">
-          Type Flag is required
-        </mat-error>
-      </mat-form-field>
-
       <div class="summary" *ngIf="form.valid">
         <mat-icon color="primary">info</mat-icon>
         <span>

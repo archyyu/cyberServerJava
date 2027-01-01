@@ -67,7 +67,6 @@ class SurfLogicServiceTest {
     @Test
     void costByDuration_shouldDeductAndUpdate_whenBalanceSufficient() throws Exception {
         
-
         DurationPrice durationPrice = new DurationPrice();
         durationPrice.setRuleId(10L);
         durationPrice.setPrice(500);

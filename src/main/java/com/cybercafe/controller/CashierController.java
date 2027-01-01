@@ -1,14 +1,14 @@
 package com.cybercafe.controller;
 
 import com.cybercafe.model.Area;
+import com.cybercafe.model.DurationPrice;
 import com.cybercafe.model.MemberType;
-import com.cybercafe.model.Online;
+import com.cybercafe.model.PeriodPrice;
 import com.cybercafe.model.WeekPrice;
 import com.cybercafe.model.exception.SurfException;
 import com.cybercafe.model.dto.request.*;
 import com.cybercafe.model.dto.response.MemberResponse;
 import com.cybercafe.model.dto.response.MemberTypeResponse;
-import com.cybercafe.model.dto.response.OnlineUserResponse;
 import com.cybercafe.model.dto.response.UserInfoResponse;
 import com.cybercafe.model.dto.response.WeekPriceResponse;
 import com.cybercafe.service.MachineService;
@@ -25,7 +25,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Period;
 import java.util.List;
+import java.util.Optional;
 import java.util.Map;
 
 @Validated
@@ -186,9 +188,61 @@ public class CashierController extends BaseController {
     }
 
     //period Management
-    @GetMapping("/periods")
-    public ResponseEntity<List<com.cybercafe.model.Period>> listPeriods(@RequestParam @Min(1) Long gid) {
-        return ResponseEntity.ok(machineService.loadPeriods(gid));
+    @GetMapping("/period-prices")
+    public ResponseEntity<List<com.cybercafe.model.PeriodPrice>> listPeriods(@RequestParam @Min(1) Long gid) {
+        return ResponseEntity.ok(machineService.loadPeriodPrices(gid));
+    }
+
+    @PostMapping("/period-prices")
+    public ResponseEntity<com.cybercafe.model.PeriodPrice> createPeriodPrice(
+            @RequestParam @Min(1) Long gid,
+            @Valid @RequestBody PeriodPriceRequest request) throws SurfException {
+        
+        Optional<PeriodPrice> result = machineService.createPeriodPrice(gid, request.areaId(), request.memberType(), 
+                            request.startTime(), request.endTime(), request.price());
+            
+        return ResponseEntity.status(HttpStatus.CREATED).body(result.get());
+    }
+
+    @PutMapping("/period-prices")
+    public ResponseEntity<PeriodPrice> updatePeriodPrice(
+        @RequestParam @Min(1) Long ruleId,
+        @Valid @RequestBody PeriodPriceRequest request) throws SurfException
+    {
+        Optional<PeriodPrice> result = machineService.updatePeriodPrice(ruleId, 
+                request.areaId(), request.memberType(), request.startTime(), request.endTime(), request.price());
+        
+        return ResponseEntity.ok(result.get());
+    }
+
+    // duration managerment
+
+    @GetMapping("/duration-prices")
+    public ResponseEntity<List<DurationPrice>> listDurationPrices(@RequestParam @Min(1) Long gid) {
+        return ResponseEntity.ok(machineService.loadDurationPrices(gid));
+    }
+
+    @PostMapping("/duration-prices")
+    public ResponseEntity<DurationPrice> createDurationPrice(
+                @RequestParam @Min(1) Long gid,
+                @Valid @RequestBody DurationPriceRequest request
+    )  throws SurfException{
+
+        Optional<DurationPrice> result = this.machineService.createDurationPrice(gid, request.areaId(), 
+                        request.memberType(), request.durationTime(), request.price());
+        
+        return ResponseEntity.status(HttpStatus.CREATED).body(result.get());
+    }
+
+    @PutMapping("/duration-prices")
+    public ResponseEntity<DurationPrice> updateDurationPrice(
+        @RequestParam @Min(1) Long ruleId,
+        @Valid @RequestBody DurationPriceRequest request
+    ) {
+        Optional<DurationPrice> result = this.machineService.updateDurationPrice(ruleId, 
+            request.gid(), request.areaId(), request.memberType(), request.durationTime(), 
+            request.price());
+        return ResponseEntity.ok(result.get());
     }
 
 
@@ -223,7 +277,6 @@ public class CashierController extends BaseController {
     }
 
     // Member Type Management
-
     @GetMapping("/member-types")
     public ResponseEntity<List<MemberTypeResponse>> listMemberTypes(@RequestParam @Min(1) Long gid) {
         return ResponseEntity.ok(

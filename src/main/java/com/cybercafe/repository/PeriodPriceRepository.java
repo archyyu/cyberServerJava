@@ -8,6 +8,6 @@ import com.cybercafe.model.PeriodPrice;
 
 public interface PeriodPriceRepository extends JpaRepository<PeriodPrice, Long> {
     
-    List<PeriodPrice> findByGidOrderByPeriodAsc(long gid);
+    List<PeriodPrice> findByGidOrderByRuleIdAsc(long gid);
     
 }

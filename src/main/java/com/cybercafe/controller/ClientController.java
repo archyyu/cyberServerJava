@@ -44,7 +44,7 @@ public class ClientController {
 
     @PostMapping("/members/activate")
     public ResponseEntity<Online> activate(@RequestBody ActiveUserRequest request) throws Exception {
-        Online online = surfLogicService.activateUser(
+        Online online = surfLogicService.activateMember(
             request.gid(), request.memberId(), request.areaId(),
             request.machineName(), request.durationId(), request.periodId());
         return ResponseEntity.ok(online);

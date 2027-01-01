@@ -58,10 +58,7 @@ export class PeriodPriceFormDialogComponent implements OnInit {
       memberType: [null as number | null, [Validators.required, Validators.min(1)]],
       startTime: [0, [Validators.required, Validators.min(0), Validators.max(24)]],
       endTime: [0, [Validators.required, Validators.min(0), Validators.max(24)]],
-      price: [0, [Validators.required, Validators.min(0)]],
-      periodTime: [30, [Validators.required, Validators.min(1)]],
-      byType: [0, [Validators.required, Validators.min(0)]],
-      typeFlag: [0, [Validators.required, Validators.min(0)]]
+      price: [0, [Validators.required, Validators.min(0)]]
     });
   }
 

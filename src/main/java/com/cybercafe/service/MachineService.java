@@ -44,14 +44,39 @@ public class MachineService {
     }
 
     public List<PeriodPrice> loadPeriodPrices(long gid) {
-        return this.periodPriceRepository.findByGidOrderByPeriodAsc(gid);
+        return this.periodPriceRepository.findByGidOrderByRuleIdAsc(gid);
     }
 
     public Optional<PeriodPrice> getPeriodPrice(long gid, long period) {
-        PeriodPrice periodPrice = new PeriodPrice();
-        periodPrice.setGid(gid);
-        periodPrice.setRuleId(period);
+        PeriodPrice periodPrice = PeriodPrice.builder()
+                .gid(gid)
+                .ruleId(period)
+                .build();
         return this.periodPriceRepository.findOne(Example.of(periodPrice));
+    }
+
+    public Optional<PeriodPrice> createPeriodPrice(Long gid, Long areaId, Long memberType, float startTime, float endTime, Integer price) {
+        PeriodPrice periodPrice = PeriodPrice.builder()
+                    .gid(gid)
+                    .areaId(areaId)
+                    .memberType(memberType)
+                    .startTime(startTime)
+                    .endTime(endTime)
+                    .price(price)
+                    .build();
+        return Optional.of(this.periodPriceRepository.save(periodPrice));
+    }
+
+    public Optional<PeriodPrice> updatePeriodPrice(Long ruleId, Long areaId, Long memberType, float startTime, float endTime, Integer price) {
+        PeriodPrice periodPrice = PeriodPrice.builder()
+                .ruleId(ruleId)
+                .areaId(areaId)
+                .memberType(memberType)
+                .startTime(startTime)
+                .endTime(endTime)
+                .price(price)
+                .build();
+        return Optional.of(this.periodPriceRepository.save(periodPrice));
     }
 
     public Optional<DurationPrice> getDurationPrice(long gid, long ruleId) {
@@ -61,8 +86,31 @@ public class MachineService {
         return this.durationPriceRepository.findOne(Example.of(durationPrice));
     }
 
+    public Optional<DurationPrice> createDurationPrice(Long gid, Long areaId, Long memberType, Long durationTime, int price) {
+        DurationPrice durationPrice = DurationPrice.builder()
+                .areaId(areaId)
+                .memberType(memberType)
+                .durationTime(durationTime)
+                .price(price)
+                .build();
+
+        return Optional.of(this.durationPriceRepository.save(durationPrice));
+    }
+
+    public Optional<DurationPrice> updateDurationPrice(Long ruleId, Long gid, Long areaId, Long memberType, 
+                                            Long durationTime, int price) {
+        DurationPrice durationPrice = DurationPrice.builder()
+                .ruleId(ruleId)
+                .areaId(areaId)
+                .memberType(memberType)
+                .durationTime(durationTime)
+                .price(price)
+                .build();
+        return Optional.of(this.durationPriceRepository.save(durationPrice));
+    }
+
     public List<DurationPrice> loadDurationPrices(long gid) {
-        return this.durationPriceRepository.findByGidOrderByDurationAsc(gid);
+        return this.durationPriceRepository.findByGidOrderByRuleIdAsc(gid);
     }
 
     @Transactional

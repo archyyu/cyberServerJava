@@ -8,6 +8,6 @@ import java.util.List;
 
 public interface DurationPriceRepository extends JpaRepository<DurationPrice, Long> {
     
-    List<DurationPrice> findByGidOrderByDurationAsc(long gid);
+    List<DurationPrice> findByGidOrderByRuleIdAsc(long gid);
 
 }
