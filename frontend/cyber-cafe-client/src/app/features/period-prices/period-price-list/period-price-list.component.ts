@@ -85,9 +85,6 @@ export class PeriodPriceListComponent implements OnInit {
         String(pp.areaId).includes(query) ||
         String(pp.memberType).includes(query) ||
         String(pp.price).includes(query) ||
-        String(pp.periodTime).includes(query) ||
-        String(pp.byType).includes(query) ||
-        String(pp.typeFlag).includes(query) ||
         this.formatTime(pp.startTime).toLowerCase().includes(query) ||
         this.formatTime(pp.endTime).toLowerCase().includes(query)
       );

@@ -72,10 +72,7 @@ export class PeriodPriceFormDialogComponent implements OnInit {
         memberType: this.data.periodPrice.memberType,
         startTime: this.data.periodPrice.startTime,
         endTime: this.data.periodPrice.endTime,
-        price: this.data.periodPrice.price,
-        periodTime: this.data.periodPrice.periodTime,
-        byType: this.data.periodPrice.byType,
-        typeFlag: this.data.periodPrice.typeFlag
+        price: this.data.periodPrice.price
       });
     } else {
       // Set defaults if available
@@ -102,10 +99,7 @@ export class PeriodPriceFormDialogComponent implements OnInit {
       memberType: Number(this.form.value.memberType),
       startTime: Number(this.form.value.startTime),
       endTime: Number(this.form.value.endTime),
-      price: Number(this.form.value.price),
-      periodTime: Number(this.form.value.periodTime),
-      byType: Number(this.form.value.byType),
-      typeFlag: Number(this.form.value.typeFlag)
+      price: Number(this.form.value.price)
     };
 
     const gid = this.data.gid;

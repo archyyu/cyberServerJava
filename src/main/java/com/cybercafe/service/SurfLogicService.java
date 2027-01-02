@@ -796,13 +796,20 @@ public class SurfLogicService {
         } else {
 
             // if has processed the ignore time or the ignore time is 0, calculate how much should charge the user
+            // a little confused about the startprice and startcost
             if (online.getStartCost().intValue() < weekPrice.getStartPrice()) {
-                online.setStartCost(weekPrice.getStartPrice());
+                // start price is in euro/yuan, so should convert to cents
+                online.setStartCost(weekPrice.getStartPrice() * 100);
+                online.setStartPrice((int)(weekPrice.getStartPrice() * 100));
                 // start price is yuan/euro, so cost is in cents
                 cost = online.getStartPrice() * 100;
+
+                log.info("start price is " + online.getStartPrice() + " for user " + member.getMemberId() + " at timestamp " + timestamp);
             } else {
                 cost = Math.min(member.balance() * 100, weekPrice.getMinCostPrice() * 100);
             }
+
+            log.info(cost + " will be charged for user " + member.getMemberId() + " at timestamp " + timestamp);
 
             // Hourly price based on current timestamp
             int hourPrice = this.getHourPrice(weekPrice, timestamp);
